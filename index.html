@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — Shared Surprise</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #f4b6c2;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #2a1830, var(--bg) 45%),
+                  radial-gradient(circle at bottom right, #102533, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { text-align: center; padding: 36px 16px 24px; }
+    h1 { font-size: 2rem; color: var(--accent); margin-bottom: 8px; }
+    p.sub { color: var(--muted); font-size: 0.95rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 6px; }
+    input[type="text"], textarea, input[type="file"] {
+      width: 100%;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      margin-top: 14px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f4b6c2, #c084fc);
+      color: #0a0a0f;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 10px; font-size: 0.85rem; color: #cbd5e1; text-align: center; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .memory img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .memory h3 { color: var(--accent); font-size: 1.05rem; margin-bottom: 4px; }
+    .memory p { color: #e4e4e7; font-size: 0.9rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ Happy Birthday! ✨</h1>
+      <p class="sub">Apni tasveer aur pyara sa paigham yahan shamil karein — yeh sab ko nazar aayega.</p>
+    </header>
+
+    <section class="card">
+      <h2 style="font-size:1.15rem; margin-bottom:8px;">Apni Wish / Memory Add Karein</h2>
+      <label for="name">Aap ka Naam</label>
+      <input type="text" id="name" placeholder="Maslan: Ali, Saad..." maxlength="40" />
+
+      <label for="message">Aap ka Paigham</label>
+      <textarea id="message" placeholder="Koi pyara sa birthday message likhein..." maxlength="400"></textarea>
+
+      <label for="photo">Apni Tasveer (Optional, max 4 MB)</label>
+      <input type="file" id="photo" accept="image/*" />
+
+      <button id="submitBtn">Upload & Share</button>
+      <div id="status" class="status"></div>
+    </section>
+
+    <section id="gallery" class="grid"></section>
+  </div>
+
+  <!-- Firebase SDK (Modular v10 via CDN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    // 👇 YAHAN APNA FIREBASE CONFIG PASTE KAREIN 👇
+    const firebaseConfig = {
+      apiKey: "YAHAN_API_KEY_PASTE_KAREIN",
+      authDomain: "YAHAN_AUTH_DOMAIN",
+      projectId: "YAHAN_PROJECT_ID",
+      storageBucket: "YAHAN_STORAGE_BUCKET",
+      messagingSenderId: "YAHAN_SENDER_ID",
+      appId: "YAHAN_APP_ID"
+    };
+    // 👆 ------------------------------------- 👆
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const submitBtn = document.getElementById("submitBtn");
+    const statusEl = document.getElementById("status");
+    const galleryEl = document.getElementById("gallery");
+
+    submitBtn.addEventListener("click", async () => {
+      const name = document.getElementById("name").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const file = document.getElementById("photo").files[0];
+
+      if (!name || !message) {
+        statusEl.textContent = "Barah-e-karam naam aur paigham dono likhein.";
+        return;
+      }
+      if (file && file.size > 4 * 1024 * 1024) {
+        statusEl.textContent = "Tasveer 4 MB se chhoti honi chahiye.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.textContent = "Upload ho raha hai, intezar karein...";
+
+      try {
+        let imageUrl = "";
+        if (file) {
+          const fileRef = ref(storage, `memories/${Date.now()}_${file.name}`);
+          await uploadBytes(fileRef, file);
+          imageUrl = await getDownloadURL(fileRef);
+        }
+
+        await addDoc(collection(db, "wishes"), {
+          name,
+          message,
+          imageUrl,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("name").value = "";
+        document.getElementById("message").value = "";
+        document.getElementById("photo").value = "";
+        statusEl.textContent = "Shamil ho gaya! Shukriya 🎉";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Masla aaya: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    const q = query(collection(db, "wishes"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      galleryEl.innerHTML = "";
+      snapshot.forEach((doc) => {
+        const d = doc.data();
+        const card = document.createElement("div");
+        card.className = "card memory";
+        if (d.imageUrl) {
+          const img = document.createElement("img");
+          img.src = d.imageUrl;
+          img.alt = d.name;
+          card.appendChild(img);
+        }
+        const h3 = document.createElement("h3");
+        h3.textContent = d.name;
+        const p = document.createElement("p");
+        p.textContent = d.message;
+        card.appendChild(h3);
+        card.appendChild(p);
+        galleryEl.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>
