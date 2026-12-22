@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Royal Birthday Studio</title>
+  <title>Royal Birthday Gift Studio</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050508;
+      --bg: #050509;
       --gold: #f5c96b;
-      --gold-soft: rgba(245, 201, 107, 0.28);
+      --gold-soft: rgba(245, 201, 107, 0.32);
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
-      --muted: #b6bfd4;
+      --muted: #b8c2d6;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       min-height: 100%;
-      background: radial-gradient(circle at 50% 15%, #1d1526, var(--bg) 70%);
+      background: radial-gradient(circle at 50% 12%, #23132b, var(--bg) 72%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
@@ -26,127 +28,178 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 30;
-    }
-    .screen {
-      position: fixed;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      z-index: 10;
-    }
-    .screen.active { display: flex; }
-
-    /* 1. Curtains */
-    #curtainScreen {
-      background: #090307;
-      z-index: 50;
-      overflow: hidden;
-    }
-    .curtain-panel {
-      position: absolute;
-      top: 0; bottom: 0; width: 52%;
-      background: repeating-linear-gradient(90deg, #5a0b1d 0, #9b1634 18px, #3b0511 36px);
-      box-shadow: inset 0 0 80px rgba(0,0,0,0.8);
-      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .curtain-left { left: 0; }
-    .curtain-right { right: 0; }
-    #curtainScreen.opened .curtain-left { transform: translateX(-104%); }
-    #curtainScreen.opened .curtain-right { transform: translateX(104%); }
-    #curtainScreen.opened { pointer-events: none; opacity: 0; transition: opacity 0.6s ease 0.5s; }
-
-    .curtain-cta {
-      position: relative;
-      z-index: 2;
-      background: rgba(10,10,16,0.78);
-      border: 1px solid var(--gold-soft);
-      padding: 28px 24px;
-      border-radius: 26px;
-      backdrop-filter: blur(12px);
-      max-width: 90vw;
+      z-index: 60;
     }
     .btn {
       border: 0;
       border-radius: 999px;
-      padding: 13px 26px;
+      padding: 13px 24px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       cursor: pointer;
       color: #0b0c10;
-      background: linear-gradient(135deg, #fff1c2, var(--gold), #d49635);
-      box-shadow: 0 10px 30px rgba(245,201,107,0.28);
+      background: linear-gradient(135deg, #fff3c4, var(--gold), #d99430);
+      box-shadow: 0 10px 30px rgba(245, 201, 107, 0.25);
     }
-    .btn-outline {
-      background: transparent;
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
       color: var(--gold);
       border: 1px solid var(--gold-soft);
       box-shadow: none;
     }
 
-    /* Stage typography */
+    /* Builder */
+    #builder {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 26px 16px 90px;
+      position: relative;
+      z-index: 20;
+      display: none;
+    }
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+    }
     .eyebrow {
-      font-size: 0.78rem;
-      letter-spacing: 0.22em;
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--gold);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    h1, h2 {
+    h1, h2, h3 {
       margin: 0 0 10px;
-      font-weight: 700;
-      background: linear-gradient(135deg, #fff8e1, var(--gold));
+      background: linear-gradient(135deg, #fff8dc, var(--gold));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    h1 { font-size: clamp(2rem, 7vw, 3.4rem); }
-    h2 { font-size: clamp(1.5rem, 5vw, 2.4rem); }
-    .date-pill {
-      color: var(--muted);
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      padding: 12px 14px;
       font-size: 1rem;
-      margin-bottom: 20px;
     }
-    .hero-photo {
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--gold);
-      box-shadow: 0 0 45px rgba(245,201,107,0.28);
-      margin-bottom: 22px;
-      background: #141620;
+    .share-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(245,201,107,0.12);
+      border: 1px solid var(--gold-soft);
+      word-break: break-all;
+      display: none;
     }
 
-    /* Realistic Canvas Cake */
-    #cakeCanvas {
-      width: min(360px, 92vw);
-      height: 300px;
-      margin: 6px auto 16px;
-      display: block;
+    /* Curtains */
+    #curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #090307;
+      overflow: hidden;
+    }
+    #curtain.active { display: flex; }
+    .panel {
+      position: absolute;
+      top: 0; bottom: 0; width: 52%;
+      background: repeating-linear-gradient(90deg, #5d0a1d 0, #9d1635 18px, #3a0410 36px);
+      box-shadow: inset 0 0 90px rgba(0,0,0,0.85);
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .panel.l { left: 0; }
+    .panel.r { right: 0; }
+    #curtain.open .panel.l { transform: translateX(-105%); }
+    #curtain.open .panel.r { transform: translateX(105%); }
+    #curtain.open { opacity: 0; pointer-events: none; transition: opacity 0.6s ease 0.55s; }
+    .curtain-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 28px 22px;
+      border-radius: 26px;
+      background: rgba(9, 10, 16, 0.82);
+      border: 1px solid var(--gold-soft);
+      backdrop-filter: blur(14px);
     }
 
-    /* Scrollable Story Page */
-    #storyPage {
+    /* Receiver Experience */
+    #giftView {
       display: none;
       position: relative;
       z-index: 15;
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 40px 18px 100px;
+      padding: 26px 16px 110px;
     }
-    #storyPage.active { display: block; }
-    .story-card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.12);
+    #giftView.active { display: block; }
+    .stage-hero {
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 12px;
+    }
+    .avatar {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 42px rgba(245,201,107,0.3);
+      margin: 16px 0 20px;
+      background: #141622;
+    }
+    #cakeCanvas {
+      width: min(370px, 94vw);
+      height: 290px;
+      display: block;
+      margin: 10px auto 12px;
+      cursor: pointer;
+    }
+    .chapter {
+      background: var(--glass);
+      border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 18px;
-      margin-bottom: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(14px);
     }
-    .story-card img, .story-card video {
+    .traits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .trait {
+      background: rgba(245,201,107,0.08);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .trait b { display: block; color: var(--gold); margin-bottom: 6px; font-size: 1rem; }
+    .trait span { color: var(--muted); font-size: 0.88rem; }
+    .media-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .media-card img, .media-card video {
       width: 100%;
       max-height: 460px;
       object-fit: cover;
@@ -154,162 +207,116 @@
       display: block;
       background: #000;
     }
-
-    /* Builder */
-    #builderPage {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 28px 16px 90px;
-      position: relative;
-      z-index: 20;
-    }
-    .panel {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 24px;
-      padding: 20px;
-    }
-    .field { margin-bottom: 14px; }
-    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
-    input, textarea {
-      width: 100%;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-      padding: 12px 14px;
-      font-size: 1rem;
-    }
-    .share-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(245,201,107,0.1);
-      border: 1px solid var(--gold-soft);
-      word-break: break-all;
-      display: none;
-    }
-    .nav-row {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: none;
-      gap: 10px;
-      z-index: 45;
-      background: rgba(10,11,16,0.82);
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.14);
-      backdrop-filter: blur(12px);
-    }
-    .nav-row.show { display: flex; }
-    .nav-row button { padding: 9px 16px; font-size: 0.88rem; }
   </style>
 </head>
 <body>
   <canvas id="fxCanvas"></canvas>
 
-  <!-- Builder (shown when no ?card= code is in URL) -->
-  <main id="builderPage" style="display:none;">
-    <div class="panel">
-      <div class="eyebrow">Private Studio</div>
-      <h2>Apna Birthday Surprise Banayein</h2>
+  <!-- BUILDER (Any user opening main link can create & share their own gift link) -->
+  <main id="builder">
+    <div class="card">
+      <div class="eyebrow">Gift Builder</div>
+      <h1>Apna Birthday Gift Banayein</h1>
       <p style="color:var(--muted);margin:0 0 18px;">
-        Jo link banega woh sirf usi shakhs ke liye hoga — kisi aur ka data wahan nahi dikhega.
+        Rشتہ منتخب کریں، نام، تاریخ اور یادیں ڈالیں — جو لنک بنے گا وہ صرف آپ کے خاص شخص کے لیے ہوگا۔
       </p>
       <form id="buildForm">
         <div class="field">
-          <label for="bName">Birthday Person Name</label>
-          <input id="bName" required placeholder="e.g. Ayesha" />
+          <label for="relType">Kis ke liye bana rahe hain?</label>
+          <select id="relType">
+            <option value="partner">Partner / Girlfriend / Boyfriend</option>
+            <option value="sister">Sister</option>
+            <option value="brother">Brother</option>
+            <option value="friend">Best Friend</option>
+            <option value="teacher">Teacher / Mentor</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="personName">Unka Naam</label>
+          <input id="personName" required placeholder="e.g. Ayesha" />
         </div>
         <div class="field">
           <label for="bDate">Birthday Date</label>
           <input id="bDate" type="date" required />
         </div>
         <div class="field">
-          <label for="bMsg">Special Note</label>
-          <textarea id="bMsg" rows="3" required placeholder="Ek pyara sa message..."></textarea>
+          <label for="heroPhoto">Main Portrait Photo</label>
+          <input id="heroPhoto" type="file" accept="image/*" required />
         </div>
         <div class="field">
-          <label for="bHero">Main Portrait Photo</label>
-          <input id="bHero" type="file" accept="image/*" required />
+          <label for="pastText">1. Jab hum aise thay (Past)</label>
+          <textarea id="pastText" rows="2" required placeholder="Purani yaadein aur shuruat..."></textarea>
         </div>
         <div class="field">
-          <label for="bStory">Story Photos / Videos (multiple)</label>
-          <input id="bStory" type="file" accept="image/*,video/*" multiple />
+          <label for="nowText">2. Phir aisa hua aur ab aisa hai (Present)</label>
+          <textarea id="nowText" rows="2" required placeholder="Aaj ka bond aur ehsaas..."></textarea>
         </div>
-        <button class="btn" style="width:100%" id="createBtn" type="submit">Generate Private Link</button>
+        <div class="field">
+          <label for="futureText">3. Future mein InshaAllah aisa hoga (Future)</label>
+          <textarea id="futureText" rows="2" required placeholder="Aane wale waqt ki duayein..."></textarea>
+        </div>
+        <div class="field">
+          <label for="storyFiles">Photos / Videos (multiple)</label>
+          <input id="storyFiles" type="file" accept="image/*,video/*" multiple />
+        </div>
+        <button class="btn" style="width:100%" id="createBtn" type="submit">Create Shareable Gift Link</button>
       </form>
       <div class="share-box" id="shareBox"></div>
     </div>
   </main>
 
-  <!-- Scene 1: Curtains -->
-  <section class="screen" id="curtainScreen">
-    <div class="curtain-panel curtain-left"></div>
-    <div class="curtain-panel curtain-right"></div>
-    <div class="curtain-cta">
-      <div class="eyebrow">Private Invitation</div>
-      <h2>Parday Hatayein</h2>
-      <p style="color:var(--muted);margin:0 0 18px;">Ek tap mein سرپرائز شروع کریں</p>
+  <!-- CURTAINS (Receiver only) -->
+  <section id="curtain">
+    <div class="panel l"></div>
+    <div class="panel r"></div>
+    <div class="curtain-box">
+      <div class="eyebrow">Someone Special For You</div>
+      <h2>Ek Chhota Sa Surprise</h2>
+      <p style="color:var(--muted);margin:0 0 18px;">Parday hatane ke liye tap karein</p>
       <button class="btn" id="openCurtainBtn" type="button">Open Curtain</button>
     </div>
   </section>
 
-  <!-- Scene 2: Happy Birthday -->
-  <section class="screen" id="sceneBirthday">
-    <div class="eyebrow">Grand Celebration</div>
-    <img class="hero-photo" id="vHero" alt="Birthday" />
-    <h1 id="vTitle">Happy Birthday</h1>
-    <div class="date-pill" id="vDate"></div>
-    <button class="btn" id="toCeremonyBtn" type="button">Continue to Ceremony</button>
-  </section>
+  <!-- RECEIVER EXPERIENCE -->
+  <section id="giftView">
+    <div class="stage-hero">
+      <div class="eyebrow" id="gIntro">Someone Special For You</div>
+      <img class="avatar" id="gHero" alt="Birthday" />
+      <h1 id="gTitle">Happy Birthday</h1>
+      <p style="color:var(--muted);margin:0 0 16px;" id="gDate"></p>
 
-  <!-- Scene 3: Ceremony Intro -->
-  <section class="screen" id="sceneCeremony">
-    <div class="eyebrow">Stage 02</div>
-    <h2>Cake Cutting Ceremony</h2>
-    <p style="color:var(--muted);max-width:420px;margin:0 0 24px;" id="vNote"></p>
-    <button class="btn" id="toCakeBtn" type="button">Bring Out the Cake</button>
-  </section>
-
-  <!-- Scene 4: Realistic Cake Cutting -->
-  <section class="screen" id="sceneCake">
-    <div class="eyebrow">Make a Wish</div>
-    <h2>Tap Cut to Slice</h2>
-    <canvas id="cakeCanvas" width="360" height="300"></canvas>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button class="btn" id="sliceBtn" type="button">Cut Cake</button>
-      <button class="btn btn-outline" id="toSparksBtn" type="button">Next: Sparks & Snow</button>
+      <!-- Single unified Cake Cutting + Candle Blow + Sparks + Snow -->
+      <canvas id="cakeCanvas" width="370" height="290"></canvas>
+      <button class="btn" id="cutCakeBtn" type="button">Cut Cake & Blow Candles</button>
+      <p style="color:var(--gold);min-height:22px;margin:10px 0 0;" id="cakeNote"></p>
     </div>
-  </section>
 
-  <!-- Scene 5: Sparks & Snow Spray -->
-  <section class="screen" id="sceneSparks">
-    <div class="eyebrow">Finale Burst</div>
-    <h2>Sparks & Snow Spray</h2>
-    <p style="color:var(--muted);margin:0 0 22px;">Celebrate the moment</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button class="btn" id="burstBtn" type="button">Trigger Sparks & Snow</button>
-      <button class="btn btn-outline" id="toStoryBtn" type="button">Scroll Story & Memories</button>
+    <div class="chapter">
+      <div class="eyebrow">Chapter 01 • Past</div>
+      <h3>Jab hum aise thay</h3>
+      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gPast"></p>
     </div>
-  </section>
 
-  <!-- Scene 6: Scrollable Story -->
-  <section id="storyPage">
-    <div style="text-align:center;margin-bottom:24px;">
-      <div class="eyebrow">Memories</div>
-      <h2 id="vStoryTitle">Our Story</h2>
-      <p style="color:var(--muted);" id="vStoryNote"></p>
+    <div class="chapter">
+      <div class="eyebrow">Chapter 02 • Present</div>
+      <h3>Phir aisa hua aur ab aisa hai</h3>
+      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gNow"></p>
     </div>
-    <div id="vMediaList"></div>
-  </section>
 
-  <div class="nav-row" id="navRow">
-    <button class="btn btn-outline" id="prevSceneBtn" type="button">Back</button>
-    <button class="btn" id="nextSceneBtn" type="button">Next</button>
-  </div>
+    <div class="chapter">
+      <div class="eyebrow">Chapter 03 • Future</div>
+      <h3>Future mein InshaAllah aisa hoga</h3>
+      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gFuture"></p>
+    </div>
+
+    <div class="chapter">
+      <div class="eyebrow">Why You Matter</div>
+      <h3>What Makes You Special</h3>
+      <div class="traits" id="gTraits"></div>
+    </div>
+
+    <div id="gMedia"></div>
+  </section>
 
   <script>
     const SUPABASE_URL = "https://inovgwwuypcuteicpbmf.supabase.co";
@@ -317,247 +324,270 @@
     const BUCKET = "memories";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const params = new URLSearchParams(location.search);
-    const cardCode = params.get("card");
+    const relPresets = {
+      partner: {
+        intro: "Someone Special For You • My Heart",
+        traits: [
+          ["Your Love", "The warmth that turns ordinary days into gold."],
+          ["Your Mind", "Sharp, thoughtful, and endlessly inspiring."],
+          ["Your Kindness", "Gentle with everyone, even on hard days."],
+          ["Your Presence", "Home feels closer whenever you are around."]
+        ]
+      },
+      sister: {
+        intro: "Someone Special For You • My Sister",
+        traits: [
+          ["Your Care", "Always checking in before anyone else does."],
+          ["Your Strength", "Graceful through every storm."],
+          ["Your Mind", "Smart, honest, and fearless."],
+          ["Your Bond", "A lifelong blessing in our family."]
+        ]
+      },
+      brother: {
+        intro: "Someone Special For You • My Brother",
+        traits: [
+          ["Your Loyalty", "Solid support whenever life gets heavy."],
+          ["Your Mind", "Practical, sharp, and dependable."],
+          ["Your Courage", "Standing tall through every phase."],
+          ["Your Spirit", "Real energy that lifts the room."]
+        ]
+      },
+      friend: {
+        intro: "Someone Special For You • True Friend",
+        traits: [
+          ["Your Loyalty", "Same energy across every season."],
+          ["Your Humor", "Turning stress into laughter."],
+          ["Your Mind", "Honest advice that actually matters."],
+          ["Your Heart", "Rare in today's world."]
+        ]
+      },
+      teacher: {
+        intro: "Someone Special For You • Respected Mentor",
+        traits: [
+          ["Your Wisdom", "Words that stay long after class ends."],
+          ["Your Patience", "Guiding without giving up on us."],
+          ["Your Mind", "Clarity, depth, and integrity."],
+          ["Your Impact", "Shaping futures quietly."]
+        ]
+      }
+    };
 
-    // FX Canvas (Sparks + Snow Spray)
+    // Unified Canvas FX: Sparks + Continuous Snowfall after cake cut
     const fx = document.getElementById("fxCanvas");
     const fctx = fx.getContext("2d");
     const particles = [];
+    let snowActive = false;
+
     function resizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
     addEventListener("resize", resizeFx); resizeFx();
 
-    function fireSparks(count = 140) {
-      const palette = ["#fff6d6", "#f5c96b", "#ff9f1c", "#a78bfa", "#38bdf8"];
+    function burstSparks(count = 170) {
+      const cols = ["#fff7d6", "#f5c96b", "#ff9f1c", "#c084fc", "#38bdf8"];
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 2 + Math.random() * 8;
+        const spd = 2.2 + Math.random() * 8.5;
         particles.push({
           kind: "spark",
-          x: fx.width / 2, y: fx.height * 0.45,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.5,
-          r: 1.5 + Math.random() * 3, a: 1,
-          color: palette[Math.floor(Math.random() * palette.length)]
+          x: fx.width / 2, y: fx.height * 0.48,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.6,
+          r: 1.5 + Math.random() * 3.2, a: 1,
+          color: cols[Math.floor(Math.random() * cols.length)]
         });
       }
     }
-    function fireSnow(count = 160) {
+
+    function addSnowFlakes(count = 12) {
       for (let i = 0; i < count; i++) {
         particles.push({
           kind: "snow",
-          x: Math.random() * fx.width, y: -15 - Math.random() * 220,
-          vx: (Math.random() - 0.5) * 2.2, vy: 2 + Math.random() * 3.5,
-          r: 2 + Math.random() * 4.5, a: 0.95, color: "#ffffff"
+          x: Math.random() * fx.width, y: -12 - Math.random() * 60,
+          vx: (Math.random() - 0.5) * 1.6, vy: 1.6 + Math.random() * 2.8,
+          r: 1.8 + Math.random() * 3.8, a: 0.9, color: "#ffffff"
         });
       }
     }
-    (function tickFx() {
+
+    (function loopFx() {
       fctx.clearRect(0, 0, fx.width, fx.height);
+      if (snowActive && Math.random() < 0.65) addSnowFlakes(3);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx; p.y += p.vy;
         if (p.kind === "spark") { p.vy += 0.12; p.a -= 0.015; }
-        else { p.a -= 0.0035; }
-        if (p.a <= 0 || p.y > fx.height + 30) { particles.splice(i, 1); continue; }
+        if (p.a <= 0 || p.y > fx.height + 25) { particles.splice(i, 1); continue; }
         fctx.globalAlpha = p.a;
         fctx.fillStyle = p.color;
         fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fctx.fill();
       }
       fctx.globalAlpha = 1;
-      requestAnimationFrame(tickFx);
+      requestAnimationFrame(loopFx);
     })();
 
-    // Realistic shaded cake renderer (no stickers)
+    // Realistic shaded cake (no stickers) + candle extinguish on cut
     const cakeCanvas = document.getElementById("cakeCanvas");
     const cctx = cakeCanvas.getContext("2d");
-    let sliceOffset = 0, targetSlice = 0, candleLit = true;
+    let cutProgress = 0, targetCut = 0, lit = true, smokeAlpha = 0;
 
     function drawCake() {
-      sliceOffset += (targetSlice - sliceOffset) * 0.08;
+      cutProgress += (targetCut - cutProgress) * 0.08;
       cctx.clearRect(0, 0, cakeCanvas.width, cakeCanvas.height);
 
-      // Plate shadow & rim
+      // Plate
       cctx.fillStyle = "rgba(0,0,0,0.45)";
-      cctx.beginPath(); cctx.ellipse(180, 266, 145, 22, 0, 0, Math.PI * 2); cctx.fill();
-      const plateGrad = cctx.createLinearGradient(40, 245, 320, 275);
-      plateGrad.addColorStop(0, "#d4d8e2"); plateGrad.addColorStop(0.5, "#ffffff"); plateGrad.addColorStop(1, "#7c8599");
-      cctx.fillStyle = plateGrad;
-      cctx.beginPath(); cctx.ellipse(180, 258, 136, 18, 0, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.ellipse(185, 258, 150, 22, 0, 0, Math.PI * 2); cctx.fill();
+      const pg = cctx.createLinearGradient(45, 238, 325, 266);
+      pg.addColorStop(0, "#7c8599"); pg.addColorStop(0.5, "#f8fafc"); pg.addColorStop(1, "#64748b");
+      cctx.fillStyle = pg;
+      cctx.beginPath(); cctx.ellipse(185, 250, 140, 18, 0, 0, Math.PI * 2); cctx.fill();
 
-      const drawTier = (y, w, h, topCol, sideDark, sideLight, shiftX = 0) => {
-        const x = 180 - w / 2 + shiftX;
-        const bodyGrad = cctx.createLinearGradient(x, 0, x + w, 0);
-        bodyGrad.addColorStop(0, sideDark);
-        bodyGrad.addColorStop(0.35, sideLight);
-        bodyGrad.addColorStop(0.75, topCol);
-        bodyGrad.addColorStop(1, sideDark);
-        cctx.fillStyle = bodyGrad;
-        cctx.beginPath();
-        cctx.roundRect(x, y, w, h, [0, 0, 18, 18]);
-        cctx.fill();
+      const drawTier = (y, w, h, dark, light, shiftX = 0) => {
+        const x = 185 - w / 2 + shiftX;
+        const g = cctx.createLinearGradient(x, 0, x + w, 0);
+        g.addColorStop(0, dark); g.addColorStop(0.45, light); g.addColorStop(1, dark);
+        cctx.fillStyle = g;
+        cctx.beginPath(); cctx.roundRect(x, y, w, h, [0, 0, 18, 18]); cctx.fill();
 
-        // Icing drips
         cctx.fillStyle = "#fff7ed";
         for (let i = 0; i < 7; i++) {
           const dx = x + 16 + i * ((w - 32) / 6);
-          const dh = 14 + (i % 3) * 10;
-          cctx.beginPath();
-          cctx.roundRect(dx - 7, y - 4, 14, dh, 7);
-          cctx.fill();
+          const dh = 12 + (i % 3) * 9;
+          cctx.beginPath(); cctx.roundRect(dx - 6, y - 4, 12, dh, 6); cctx.fill();
         }
-        // Top ellipse
         cctx.fillStyle = "#fffbf2";
-        cctx.beginPath(); cctx.ellipse(180 + shiftX, y, w / 2, 14, 0, 0, Math.PI * 2); cctx.fill();
+        cctx.beginPath(); cctx.ellipse(185 + shiftX, y, w / 2, 13, 0, 0, Math.PI * 2); cctx.fill();
       };
 
-      // Bottom & top tiers
-      drawTier(192, 232, 62, "#6d283a", "#2b0d16", "#9f3a52", 0);
-      drawTier(132, 168, 62, "#8b3a50", "#3a1420", "#c25975", -sliceOffset * 0.4);
+      drawTier(186, 236, 62, "#2b0d16", "#9f3a52", 0);
+      drawTier(128, 170, 60, "#3a1420", "#c25975", -cutProgress * 0.35);
 
-      // Sliced wedge separating out
-      if (sliceOffset > 0.5) {
+      if (cutProgress > 0.5) {
         cctx.save();
-        cctx.translate(sliceOffset, -sliceOffset * 0.25);
-        drawTier(192, 54, 56, "#a44a62", "#471926", "#d97a93", 78);
+        cctx.translate(cutProgress, -cutProgress * 0.22);
+        drawTier(186, 54, 56, "#471926", "#d97a93", 82);
         cctx.restore();
       }
 
-      // Candles
-      for (const cx of [146, 180, 214]) {
+      // Candles + flame / smoke
+      for (const cx of [150, 185, 220]) {
         cctx.fillStyle = "#fff6e5";
-        cctx.fillRect(cx - 4, 92, 8, 36);
-        if (candleLit) {
-          const fg = cctx.createRadialGradient(cx, 80, 1, cx, 84, 14);
+        cctx.fillRect(cx - 4, 90, 8, 36);
+        if (lit) {
+          const fg = cctx.createRadialGradient(cx, 78, 1, cx, 82, 14);
           fg.addColorStop(0, "#ffffff"); fg.addColorStop(0.45, "#ffd166"); fg.addColorStop(1, "rgba(255,94,0,0)");
           cctx.fillStyle = fg;
-          cctx.beginPath(); cctx.arc(cx, 82, 14, 0, Math.PI * 2); cctx.fill();
+          cctx.beginPath(); cctx.arc(cx, 80, 14, 0, Math.PI * 2); cctx.fill();
+        } else if (smokeAlpha > 0.02) {
+          cctx.strokeStyle = `rgba(226,232,240,${smokeAlpha})`;
+          cctx.lineWidth = 2;
+          cctx.beginPath();
+          cctx.moveTo(cx, 88);
+          cctx.quadraticCurveTo(cx + 8, 72, cx - 4, 54);
+          cctx.stroke();
         }
       }
+      smokeAlpha *= 0.985;
       requestAnimationFrame(drawCake);
     }
     drawCake();
 
-    document.getElementById("sliceBtn").onclick = () => {
-      targetSlice = 34;
-      candleLit = false;
-      fireSparks(120);
+    document.getElementById("cutCakeBtn").onclick = () => {
+      targetCut = 34;
+      lit = false;
+      smokeAlpha = 0.85;
+      snowActive = true;
+      burstSparks(190);
+      addSnowFlakes(90);
+      document.getElementById("cakeNote").textContent = "Candles blown, cake cut, sparks & snowfall started!";
     };
 
-    // Scene navigation
-    const scenes = ["sceneBirthday", "sceneCeremony", "sceneCake", "sceneSparks"];
-    let sceneIdx = 0;
-    const navRow = document.getElementById("navRow");
-
-    function showScene(name) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById("storyPage").classList.remove("active");
-      if (name === "story") {
-        document.getElementById("storyPage").classList.add("active");
-      } else {
-        document.getElementById(name).classList.add("active");
-      }
-    }
-
-    document.getElementById("openCurtainBtn").onclick = () => {
-      document.getElementById("curtainScreen").classList.add("opened");
-      navRow.classList.add("show");
-      showScene("sceneBirthday");
-      fireSparks(80);
-    };
-    document.getElementById("toCeremonyBtn").onclick = () => { sceneIdx = 1; showScene("sceneCeremony"); };
-    document.getElementById("toCakeBtn").onclick = () => { sceneIdx = 2; targetSlice = 0; candleLit = true; showScene("sceneCake"); };
-    document.getElementById("toSparksBtn").onclick = () => { sceneIdx = 3; showScene("sceneSparks"); fireSparks(150); fireSnow(140); };
-    document.getElementById("burstBtn").onclick = () => { fireSparks(180); fireSnow(180); };
-    document.getElementById("toStoryBtn").onclick = () => showScene("story");
-
-    document.getElementById("prevSceneBtn").onclick = () => {
-      sceneIdx = Math.max(0, sceneIdx - 1);
-      showScene(scenes[sceneIdx]);
-    };
-    document.getElementById("nextSceneBtn").onclick = () => {
-      if (sceneIdx < scenes.length - 1) {
-        sceneIdx++;
-        showScene(scenes[sceneIdx]);
-      } else {
-        showScene("story");
-      }
-    };
-
-    // Private upload helper
-    async function uploadOne(file, folder) {
+    // Upload helper
+    async function uploadFile(file, folder) {
       const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").toLowerCase();
-      const path = `cards/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const path = `gifts/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
       const { error } = await db.storage.from(BUCKET).upload(path, file, { upsert: false });
       if (error) throw error;
       return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
 
-    // Builder mode vs Private card view mode
+    const cardCode = new URLSearchParams(location.search).get("card");
+
     if (!cardCode) {
-      document.getElementById("builderPage").style.display = "block";
+      document.getElementById("builder").style.display = "block";
       document.getElementById("buildForm").onsubmit = async (e) => {
         e.preventDefault();
         const btn = document.getElementById("createBtn");
         btn.disabled = true;
-        btn.textContent = "Uploading private card...";
+        btn.textContent = "Creating link...";
         try {
-          const code = crypto.randomUUID ? crypto.randomUUID().slice(0, 12) : Math.random().toString(36).slice(2, 14);
-          const heroFile = document.getElementById("bHero").files[0];
-          const heroUrl = await uploadOne(heroFile, code);
-
-          const storyFiles = Array.from(document.getElementById("bStory").files || []);
-          const storyUrls = [];
-          for (const f of storyFiles) storyUrls.push(await uploadOne(f, code));
+          const code = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 12);
+          const heroUrl = await uploadFile(document.getElementById("heroPhoto").files[0], code);
+          const files = Array.from(document.getElementById("storyFiles").files || []);
+          const media = [];
+          for (const f of files) media.push(await uploadFile(f, code));
 
           const payload = {
-            name: document.getElementById("bName").value.trim(),
+            rel: document.getElementById("relType").value,
+            name: document.getElementById("personName").value.trim(),
             date: document.getElementById("bDate").value,
-            note: document.getElementById("bMsg").value.trim(),
             hero: heroUrl,
-            story: storyUrls
+            past: document.getElementById("pastText").value.trim(),
+            now: document.getElementById("nowText").value.trim(),
+            future: document.getElementById("futureText").value.trim(),
+            media
           };
 
-          // Save private JSON blob under the unique code
           const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-          const { error } = await db.storage.from(BUCKET).upload(`cards/${code}/manifest.json`, blob, { upsert: true });
+          const { error } = await db.storage.from(BUCKET).upload(`gifts/${code}/gift.json`, blob, { upsert: true });
           if (error) throw error;
 
-          const shareUrl = `${location.origin}${location.pathname}?card=${code}`;
+          const link = `${location.origin}${location.pathname}?card=${code}`;
           const box = document.getElementById("shareBox");
           box.style.display = "block";
-          box.innerHTML = `<b>Private Link Ready:</b><br><a href="${shareUrl}" style="color:var(--gold)">${shareUrl}</a>`;
+          box.innerHTML = `<b>Shareable Gift Link:</b><br><a href="${link}" style="color:var(--gold)">${link}</a>`;
         } catch (err) {
           alert("Error: " + err.message);
         } finally {
           btn.disabled = false;
-          btn.textContent = "Generate Private Link";
+          btn.textContent = "Create Shareable Gift Link";
         }
       };
     } else {
-      document.getElementById("curtainScreen").classList.add("active");
+      const curtain = document.getElementById("curtain");
+      curtain.classList.add("active");
+      document.getElementById("openCurtainBtn").onclick = () => {
+        curtain.classList.add("open");
+        document.getElementById("giftView").classList.add("active");
+        burstSparks(110);
+      };
+
       (async () => {
         try {
-          const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/cards/${encodeURIComponent(cardCode)}/manifest.json`;
+          const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/gifts/${encodeURIComponent(cardCode)}/gift.json`;
           const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) throw new Error("Card not found");
-          const data = await res.json();
+          if (!res.ok) throw new Error("Not found");
+          const d = await res.json();
+          const preset = relPresets[d.rel] || relPresets.partner;
 
-          document.getElementById("vHero").src = data.hero || "";
-          document.getElementById("vTitle").textContent = `Happy Birthday, ${data.name}!`;
-          document.getElementById("vDate").textContent = data.date || "";
-          document.getElementById("vNote").textContent = data.note || "";
-          document.getElementById("vStoryTitle").textContent = `${data.name}'s Story`;
-          document.getElementById("vStoryNote").textContent = data.note || "";
+          document.getElementById("gIntro").textContent = preset.intro;
+          document.getElementById("gHero").src = d.hero || "";
+          document.getElementById("gTitle").textContent = `Happy Birthday, ${d.name}!`;
+          document.getElementById("gDate").textContent = d.date || "";
+          document.getElementById("gPast").textContent = d.past || "";
+          document.getElementById("gNow").textContent = d.now || "";
+          document.getElementById("gFuture").textContent = d.future || "";
 
-          const list = document.getElementById("vMediaList");
-          list.innerHTML = (data.story || []).map(u => {
+          document.getElementById("gTraits").innerHTML = preset.traits
+            .map(([t, s]) => `<div class="trait"><b>${t}</b><span>${s}</span></div>`)
+            .join("");
+
+          document.getElementById("gMedia").innerHTML = (d.media || []).map((u) => {
             const isVid = /\.(mp4|mov|webm|m4v)(\?.*)?$/i.test(u);
-            return `<div class="story-card">${isVid
+            return `<div class="media-card">${isVid
               ? `<video src="${u}" controls playsinline preload="metadata"></video>`
               : `<img src="${u}" loading="lazy" alt="Memory" />`}</div>`;
           }).join("");
         } catch (_) {
-          document.querySelector(".curtain-cta").innerHTML = `<h2>Invalid Link</h2><p style="color:var(--muted)">Yeh private card موجود نہیں ہے۔</p>`;
+          document.querySelector(".curtain-box").innerHTML = `<h2>Gift Link Invalid</h2><p style="color:var(--muted)">Yeh link موجود نہیں ہے۔</p>`;
         }
       })();
     }
