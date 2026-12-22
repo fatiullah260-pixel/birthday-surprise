@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birthday Wishes & Memories</title>
+  <title>Royal Birthday Surprise & Memories</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #07080c;
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-strong: rgba(255, 255, 255, 0.11);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #f5f7fb;
-      --muted: #a4acc0;
-      --accent: #a78bfa;
-      --accent-2: #38bdf8;
+      --bg: #06070b;
+      --glass: rgba(255, 255, 255, 0.065);
+      --glass-strong: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.16);
+      --gold: #f5c96b;
+      --gold-2: #e09f3e;
+      --violet: #a78bfa;
+      --cyan: #38bdf8;
+      --text: #f8fafc;
+      --muted: #b3bdd4;
       --ok: #34d399;
       --err: #fb7185;
     }
@@ -27,67 +29,286 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 15%, rgba(167, 139, 250, 0.22), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 12% 10%, rgba(245, 201, 107, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.14), transparent 48%),
         var(--bg);
-      padding: 20px 14px 56px;
+      padding: 18px 14px 80px;
+      overflow-x: hidden;
+    }
+
+    #sparkCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
     }
 
     .wrap {
-      max-width: 720px;
+      position: relative;
+      z-index: 3;
+      max-width: 760px;
       margin: 0 auto;
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
     }
 
     .hero {
       text-align: center;
       padding: 26px 18px;
-      border-radius: 24px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .badge {
-      display: inline-block;
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(245, 201, 107, 0.65), rgba(167, 139, 250, 0.35), rgba(56, 189, 248, 0.55));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .crown-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(167, 139, 250, 0.14);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      padding: 5px 12px;
+      color: var(--gold);
+      background: rgba(245, 201, 107, 0.12);
+      border: 1px solid rgba(245, 201, 107, 0.38);
+      padding: 6px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     h1 {
       margin: 0 0 8px;
-      font-size: clamp(1.6rem, 5vw, 2.4rem);
-      line-height: 1.15;
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      background: linear-gradient(135deg, #fff6d6, var(--gold), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .subtitle {
-      margin: 0;
+      margin: 0 0 16px;
       color: var(--muted);
       font-size: 0.96rem;
     }
 
-    .card {
-      background: var(--glass);
+    .portrait-frame {
+      width: 156px;
+      height: 156px;
+      margin: 0 auto 14px;
+      border-radius: 34px;
+      padding: 5px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2), var(--cyan));
+      box-shadow: 0 0 32px rgba(245, 201, 107, 0.35);
+      position: relative;
+    }
+
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 29px;
+      display: block;
+      background: #121520;
+    }
+
+    .frame-btn {
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      color: var(--gold);
+      border: 1px solid rgba(245, 201, 107, 0.35);
+      cursor: pointer;
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .events-grid { grid-template-columns: 1fr; }
+    }
+
+    .event-card {
+      padding: 14px;
+      text-align: center;
+    }
+
+    .event-tag {
+      font-size: 0.74rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .event-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+
+    .event-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cake-stage {
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .cake-box {
+      position: relative;
+      width: 220px;
+      height: 155px;
+      margin: 12px auto 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.35s ease;
+    }
+
+    .candles {
+      display: flex;
+      gap: 16px;
+      margin-bottom: -4px;
+      z-index: 2;
+    }
+
+    .candle {
+      width: 10px;
+      height: 34px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #fff, var(--gold));
+      position: relative;
+    }
+
+    .flame {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: radial-gradient(circle, #fff 15%, #ffbe0b 60%, #ff5400 100%);
+      position: absolute;
+      top: -19px;
+      left: -1px;
+      box-shadow: 0 0 16px #ffbe0b;
+      animation: flicker 0.35s infinite alternate;
+    }
+
+    .cake-box.cut .flame {
+      opacity: 0;
+      transform: scale(0.2);
+      transition: 0.25s;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(0.95) rotate(-2deg); }
+      to { transform: scale(1.08) rotate(2deg); }
+    }
+
+    .cake-tier-top {
+      width: 156px;
+      height: 44px;
+      border-radius: 16px 16px 8px 8px;
+      background: linear-gradient(135deg, #f472b6, #a78bfa);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      position: relative;
+      transition: transform 0.5s ease;
+    }
+
+    .cake-tier-bottom {
+      width: 204px;
+      height: 58px;
+      border-radius: 14px 14px 20px 20px;
+      background: linear-gradient(135deg, #3b1d2a, #7c3aed);
+      border: 2px solid rgba(245, 201, 107, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff6d6;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cake-box.cut .cake-tier-top {
+      transform: translateX(-14px) rotate(-5deg);
+    }
+
+    .cake-box.cut .cake-tier-bottom::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: rgba(255, 246, 214, 0.9);
+      box-shadow: 0 0 14px var(--gold);
+    }
+
+    .cake-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #090b10;
+      background: linear-gradient(135deg, var(--gold), var(--violet), var(--cyan));
+      cursor: pointer;
+    }
+
+    .btn-ghost {
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--glass-strong);
+      cursor: pointer;
+    }
+
+    .card {
       padding: 18px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       margin-bottom: 18px;
     }
 
-    .field {
-      margin-bottom: 14px;
-    }
-
+    .field { margin-bottom: 14px; }
     label {
       display: block;
       font-size: 0.88rem;
@@ -108,76 +329,64 @@
       outline: none;
     }
 
-    textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    input:focus,
-    textarea:focus {
-      border-color: var(--accent);
-    }
+    textarea { min-height: 98px; resize: vertical; }
 
     .preview-grid,
     .media-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
-    .preview-img,
-    .preview-video,
-    .wish-img,
-    .wish-video {
+    .frame-box {
+      padding: 6px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(245, 201, 107, 0.55), rgba(167, 139, 250, 0.35));
+    }
+
+    .frame-box img,
+    .frame-box video {
       width: 100%;
-      max-height: 360px;
+      height: 240px;
       object-fit: cover;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      border-radius: 13px;
+      display: block;
       background: #000;
+      cursor: pointer;
     }
 
-    button {
+    .submit-btn {
       width: 100%;
       border: 0;
       border-radius: 14px;
       padding: 13px 18px;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #090b10;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .status {
       margin-top: 10px;
       font-size: 0.9rem;
       min-height: 20px;
     }
-
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
 
     .feed-title {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       margin: 0 0 12px;
-      color: var(--muted);
+      color: var(--gold);
     }
 
     .wish {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: 20px;
       padding: 16px;
       margin-bottom: 14px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
     }
 
     .wish-head {
@@ -188,32 +397,82 @@
       margin-bottom: 8px;
     }
 
-    .wish-name {
-      font-weight: 700;
-      font-size: 1.02rem;
+    .wish-name { font-weight: 700; color: #fff6d6; }
+    .wish-date { font-size: 0.78rem; color: var(--muted); }
+    .wish-msg { margin: 0 0 10px; line-height: 1.55; white-space: pre-wrap; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 16px;
     }
 
-    .wish-date {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .wish-msg {
-      margin: 0 0 12px;
-      line-height: 1.5;
-      white-space: pre-wrap;
+    .lightbox.open { display: flex; }
+    .lightbox img,
+    .lightbox video {
+      max-width: 100%;
+      max-height: 86vh;
+      border-radius: 16px;
     }
   </style>
 </head>
 <body>
+  <canvas id="sparkCanvas"></canvas>
+
   <div class="wrap">
-    <section class="hero">
-      <div class="badge">Obsidian Memories</div>
+    <section class="glass hero">
+      <div class="crown-badge">Royal Obsidian Edition</div>
+      <div class="portrait-frame">
+        <img id="heroPortrait" src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80" alt="Birthday Star" />
+      </div>
       <h1>Happy Birthday!</h1>
-      <p class="subtitle">Leave a wish and upload photos or playable videos.</p>
+      <p class="subtitle">Royal celebration, cake cutting, sparks, aur hamari yaadein ek jagah.</p>
+      <label class="frame-btn" for="heroPhotoInput">Change Hero Frame Photo</label>
+      <input id="heroPhotoInput" type="file" accept="image/*" hidden />
     </section>
 
-    <form class="card" id="wishForm">
+    <section class="events-grid">
+      <div class="glass event-card">
+        <div class="event-tag">Live Clock</div>
+        <div class="event-val" id="clockVal">--:--:--</div>
+        <div class="event-sub">Celebration Time</div>
+      </div>
+      <div class="glass event-card">
+        <div class="event-tag">Event 01</div>
+        <div class="event-val">Cake & Sparks</div>
+        <div class="event-sub">Tap below to cut</div>
+      </div>
+      <div class="glass event-card">
+        <div class="event-tag">Event 02</div>
+        <div class="event-val">Memories Wall</div>
+        <div class="event-sub">Photos + Videos</div>
+      </div>
+    </section>
+
+    <section class="glass cake-stage">
+      <div class="crown-badge">Interactive Stage</div>
+      <div class="cake-box" id="cakeBox">
+        <div class="candles">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="cake-tier-top"></div>
+        <div class="cake-tier-bottom">ROYAL CAKE</div>
+      </div>
+      <div class="cake-actions">
+        <button class="btn-gold" id="cutCakeBtn" type="button">Cut Cake & Spark</button>
+        <button class="btn-ghost" id="relightBtn" type="button">Relight Candles</button>
+      </div>
+      <div class="status ok" id="cakeStatus"></div>
+    </section>
+
+    <form class="glass card" id="wishForm">
       <div class="field">
         <label for="name">Your Name</label>
         <input id="name" type="text" placeholder="e.g. Saad" required />
@@ -221,7 +480,7 @@
 
       <div class="field">
         <label for="message">Birthday Message</label>
-        <textarea id="message" placeholder="Write your wish..." required></textarea>
+        <textarea id="message" placeholder="Write your royal wish..." required></textarea>
       </div>
 
       <div class="field">
@@ -230,14 +489,18 @@
         <div id="previewGrid" class="preview-grid"></div>
       </div>
 
-      <button id="submitBtn" type="submit">Send Wish</button>
+      <button class="submit-btn" id="submitBtn" type="submit">Send Wish & Memories</button>
       <div id="status" class="status"></div>
     </form>
 
     <section>
-      <h2 class="feed-title">Wishes Wall</h2>
+      <h2 class="feed-title">Royal Wishes Wall</h2>
       <div id="feed"></div>
     </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <div id="lightboxContent" onclick="event.stopPropagation()"></div>
   </div>
 
   <script>
@@ -248,6 +511,96 @@
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // Sparks particle engine
+    const canvas = document.getElementById("sparkCanvas");
+    const ctx = canvas.getContext("2d");
+    const sparks = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnSparks(count = 70, x = canvas.width / 2, y = canvas.height * 0.45) {
+      const palette = ["#f5c96b", "#a78bfa", "#38bdf8", "#fb7185", "#fff6d6"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 6.5;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 2 + Math.random() * 4,
+          alpha: 1,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function loopSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.09;
+        p.alpha -= 0.015;
+        if (p.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loopSparks);
+    }
+    loopSparks();
+
+    // Live clock
+    const clockVal = document.getElementById("clockVal");
+    setInterval(() => {
+      clockVal.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    // Hero frame photo picker (saved locally in browser)
+    const heroPhotoInput = document.getElementById("heroPhotoInput");
+    const heroPortrait = document.getElementById("heroPortrait");
+    const savedHero = localStorage.getItem("royal_hero_photo");
+    if (savedHero) heroPortrait.src = savedHero;
+
+    heroPhotoInput.addEventListener("change", () => {
+      const f = heroPhotoInput.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        heroPortrait.src = reader.result;
+        try { localStorage.setItem("royal_hero_photo", reader.result); } catch (_) {}
+      };
+      reader.readAsDataURL(f);
+    });
+
+    // Cake cutting controls
+    const cakeBox = document.getElementById("cakeBox");
+    const cakeStatus = document.getElementById("cakeStatus");
+    document.getElementById("cutCakeBtn").addEventListener("click", (e) => {
+      cakeBox.classList.add("cut");
+      cakeStatus.textContent = "Cake cut! Happy Birthday sparks unlocked.";
+      const r = e.currentTarget.getBoundingClientRect();
+      spawnSparks(110, r.left + r.width / 2, r.top);
+    });
+    document.getElementById("relightBtn").addEventListener("click", () => {
+      cakeBox.classList.remove("cut");
+      cakeStatus.textContent = "Candles relit.";
+      spawnSparks(35);
+    });
+
+    // Wishes & Multi-media upload
     const form = document.getElementById("wishForm");
     const nameInput = document.getElementById("name");
     const messageInput = document.getElementById("message");
@@ -256,6 +609,8 @@
     const submitBtn = document.getElementById("submitBtn");
     const statusEl = document.getElementById("status");
     const feedEl = document.getElementById("feed");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxContent = document.getElementById("lightboxContent");
 
     function setStatus(text, type = "") {
       statusEl.textContent = text;
@@ -284,132 +639,107 @@
       return [imageUrl];
     }
 
+    window.openLightbox = function(url, isVid) {
+      lightboxContent.innerHTML = isVid
+        ? `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`
+        : `<img src="${escapeHtml(url)}" alt="Memory" />`;
+      lightbox.classList.add("open");
+    };
+
     mediaInput.addEventListener("change", () => {
       previewGrid.innerHTML = "";
       const files = Array.from(mediaInput.files || []);
       for (const file of files) {
         const url = URL.createObjectURL(file);
+        const box = document.createElement("div");
+        box.className = "frame-box";
         if (file.type.startsWith("video/")) {
-          const vid = document.createElement("video");
-          vid.className = "preview-video";
-          vid.src = url;
-          vid.controls = true;
-          vid.playsInline = true;
-          vid.preload = "metadata";
-          previewGrid.appendChild(vid);
+          box.innerHTML = `<video src="${url}" controls playsinline preload="metadata"></video>`;
         } else {
-          const img = document.createElement("img");
-          img.className = "preview-img";
-          img.src = url;
-          img.alt = file.name;
-          previewGrid.appendChild(img);
+          box.innerHTML = `<img src="${url}" alt="${escapeHtml(file.name)}" />`;
         }
+        previewGrid.appendChild(box);
       }
     });
 
     async function uploadMemory(file) {
       const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-      const { error: uploadError } = await db.storage
+      const { error } = await db.storage
         .from(BUCKET)
-        .upload(path, file, {
-          contentType: file.type || "application/octet-stream",
-          cacheControl: "3600",
-          upsert: false
-        });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = db.storage.from(BUCKET).getPublicUrl(path);
-      return data.publicUrl;
+        .upload(path, file, { contentType: file.type || "application/octet-stream", cacheControl: "3600", upsert: false });
+      if (error) throw error;
+      return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
 
     async function loadWishes() {
-      feedEl.innerHTML = `<div class="wish">Loading wishes...</div>`;
-
+      feedEl.innerHTML = `<div class="glass wish">Loading wishes...</div>`;
       const { data, error } = await db
         .from(TABLE)
         .select("id, created_at, name, message, image_url")
         .order("created_at", { ascending: false });
 
       if (error) {
-        feedEl.innerHTML = `<div class="wish status err">Could not load wishes: ${escapeHtml(error.message)}</div>`;
+        feedEl.innerHTML = `<div class="glass wish status err">Could not load wishes: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      if (!data?.length) {
+        feedEl.innerHTML = `<div class="glass wish">No wishes yet. Be the first one!</div>`;
         return;
       }
 
-      if (!data || data.length === 0) {
-        feedEl.innerHTML = `<div class="wish">No wishes yet. Be the first one!</div>`;
-        return;
-      }
+      feedEl.innerHTML = data.map((item) => {
+        const dateStr = item.created_at
+          ? new Date(item.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+          : "";
+        const urls = parseMediaUrls(item.image_url);
+        const mediaHtml = urls.length
+          ? `<div class="media-grid">${urls.map((u) => {
+              const safe = escapeHtml(u);
+              if (isVideoUrl(u)) {
+                return `<div class="frame-box"><video src="${safe}" controls playsinline preload="metadata"></video></div>`;
+              }
+              return `<div class="frame-box"><img src="${safe}" alt="Memory" loading="lazy" onclick="openLightbox('${safe}', false)" /></div>`;
+            }).join("")}</div>`
+          : "";
 
-      feedEl.innerHTML = data
-        .map((item) => {
-          const dateStr = item.created_at
-            ? new Date(item.created_at).toLocaleDateString(undefined, {
-                day: "numeric",
-                month: "short",
-                year: "numeric"
-              })
-            : "";
-
-          const urls = parseMediaUrls(item.image_url);
-          const mediaHtml = urls.length
-            ? `<div class="media-grid">${urls
-                .map((u) => {
-                  const safeUrl = escapeHtml(u);
-                  if (isVideoUrl(u)) {
-                    return `<video class="wish-video" src="${safeUrl}" controls playsinline preload="metadata"></video>`;
-                  }
-                  return `<img class="wish-img" src="${safeUrl}" alt="Memory from ${escapeHtml(item.name)}" loading="lazy" />`;
-                })
-                .join("")}</div>`
-            : "";
-
-          return `
-            <article class="wish">
-              <div class="wish-head">
-                <span class="wish-name">${escapeHtml(item.name)}</span>
-                <span class="wish-date">${escapeHtml(dateStr)}</span>
-              </div>
-              <p class="wish-msg">${escapeHtml(item.message)}</p>
-              ${mediaHtml}
-            </article>
-          `;
-        })
-        .join("");
+        return `
+          <article class="glass wish">
+            <div class="wish-head">
+              <span class="wish-name">${escapeHtml(item.name)}</span>
+              <span class="wish-date">${escapeHtml(dateStr)}</span>
+            </div>
+            <p class="wish-msg">${escapeHtml(item.message)}</p>
+            ${mediaHtml}
+          </article>
+        `;
+      }).join("");
     }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       submitBtn.disabled = true;
-      setStatus("Uploading media...");
-
+      setStatus("Uploading memories...");
       try {
         const name = nameInput.value.trim();
         const message = messageInput.value.trim();
         const files = Array.from(mediaInput.files || []);
+        const urls = [];
 
-        const uploadedUrls = [];
         for (let i = 0; i < files.length; i++) {
           setStatus(`Uploading ${i + 1} of ${files.length}...`);
-          const url = await uploadMemory(files[i]);
-          uploadedUrls.push(url);
+          urls.push(await uploadMemory(files[i]));
         }
 
-        const imageUrlValue = uploadedUrls.length
-          ? JSON.stringify(uploadedUrls)
-          : null;
-
-        const { error: insertError } = await db
+        const { error } = await db
           .from(TABLE)
-          .insert([{ name, message, image_url: imageUrlValue }]);
-
-        if (insertError) throw insertError;
+          .insert([{ name, message, image_url: urls.length ? JSON.stringify(urls) : null }]);
+        if (error) throw error;
 
         form.reset();
         previewGrid.innerHTML = "";
-        setStatus("Wish posted!", "ok");
+        spawnSparks(95);
+        setStatus("Wish posted with royal sparks!", "ok");
         await loadWishes();
       } catch (err) {
         setStatus(`Error: ${err.message || "Something went wrong"}`, "err");
