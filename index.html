@@ -118,14 +118,24 @@
       border-color: var(--accent);
     }
 
-    .preview {
-      display: none;
+    .preview-grid,
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
       margin-top: 10px;
-      border-radius: 14px;
-      max-height: 240px;
+    }
+
+    .preview-img,
+    .preview-video,
+    .wish-img,
+    .wish-video {
       width: 100%;
+      max-height: 360px;
       object-fit: cover;
+      border-radius: 14px;
       border: 1px solid var(--border);
+      background: #000;
     }
 
     button {
@@ -193,14 +203,6 @@
       line-height: 1.5;
       white-space: pre-wrap;
     }
-
-    .wish-img {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
   </style>
 </head>
 <body>
@@ -208,7 +210,7 @@
     <section class="hero">
       <div class="badge">Obsidian Memories</div>
       <h1>Happy Birthday!</h1>
-      <p class="subtitle">Leave a wish and upload a favorite photo memory.</p>
+      <p class="subtitle">Leave a wish and upload photos or playable videos.</p>
     </section>
 
     <form class="card" id="wishForm">
@@ -223,9 +225,9 @@
       </div>
 
       <div class="field">
-        <label for="photo">Photo Memory (optional)</label>
-        <input id="photo" type="file" accept="image/*" />
-        <img id="preview" class="preview" alt="Preview" />
+        <label for="media">Photos or Videos (multiple allowed, optional)</label>
+        <input id="media" type="file" accept="image/*,video/*" multiple />
+        <div id="previewGrid" class="preview-grid"></div>
       </div>
 
       <button id="submitBtn" type="submit">Send Wish</button>
@@ -249,8 +251,8 @@
     const form = document.getElementById("wishForm");
     const nameInput = document.getElementById("name");
     const messageInput = document.getElementById("message");
-    const photoInput = document.getElementById("photo");
-    const preview = document.getElementById("preview");
+    const mediaInput = document.getElementById("media");
+    const previewGrid = document.getElementById("previewGrid");
     const submitBtn = document.getElementById("submitBtn");
     const statusEl = document.getElementById("status");
     const feedEl = document.getElementById("feed");
@@ -269,24 +271,53 @@
         .replaceAll("'", "&#039;");
     }
 
-    photoInput.addEventListener("change", () => {
-      const file = photoInput.files?.[0];
-      if (!file) {
-        preview.style.display = "none";
-        preview.src = "";
-        return;
+    function isVideoUrl(url = "") {
+      return /\.(mp4|mov|webm|m4v|ogg|3gp)(\?.*)?$/i.test(url);
+    }
+
+    function parseMediaUrls(imageUrl) {
+      if (!imageUrl) return [];
+      try {
+        const parsed = JSON.parse(imageUrl);
+        if (Array.isArray(parsed)) return parsed.filter(Boolean);
+      } catch (_) {}
+      return [imageUrl];
+    }
+
+    mediaInput.addEventListener("change", () => {
+      previewGrid.innerHTML = "";
+      const files = Array.from(mediaInput.files || []);
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        if (file.type.startsWith("video/")) {
+          const vid = document.createElement("video");
+          vid.className = "preview-video";
+          vid.src = url;
+          vid.controls = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          previewGrid.appendChild(vid);
+        } else {
+          const img = document.createElement("img");
+          img.className = "preview-img";
+          img.src = url;
+          img.alt = file.name;
+          previewGrid.appendChild(img);
+        }
       }
-      preview.src = URL.createObjectURL(file);
-      preview.style.display = "block";
     });
 
     async function uploadMemory(file) {
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
       const { error: uploadError } = await db.storage
         .from(BUCKET)
-        .upload(path, file, { cacheControl: "3600", upsert: false });
+        .upload(path, file, {
+          contentType: file.type || "application/octet-stream",
+          cacheControl: "3600",
+          upsert: false
+        });
 
       if (uploadError) throw uploadError;
 
@@ -322,8 +353,17 @@
               })
             : "";
 
-          const imgHtml = item.image_url
-            ? `<img class="wish-img" src="${escapeHtml(item.image_url)}" alt="Memory from ${escapeHtml(item.name)}" loading="lazy" />`
+          const urls = parseMediaUrls(item.image_url);
+          const mediaHtml = urls.length
+            ? `<div class="media-grid">${urls
+                .map((u) => {
+                  const safeUrl = escapeHtml(u);
+                  if (isVideoUrl(u)) {
+                    return `<video class="wish-video" src="${safeUrl}" controls playsinline preload="metadata"></video>`;
+                  }
+                  return `<img class="wish-img" src="${safeUrl}" alt="Memory from ${escapeHtml(item.name)}" loading="lazy" />`;
+                })
+                .join("")}</div>`
             : "";
 
           return `
@@ -333,7 +373,7 @@
                 <span class="wish-date">${escapeHtml(dateStr)}</span>
               </div>
               <p class="wish-msg">${escapeHtml(item.message)}</p>
-              ${imgHtml}
+              ${mediaHtml}
             </article>
           `;
         })
@@ -343,27 +383,32 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       submitBtn.disabled = true;
-      setStatus("Uploading...");
+      setStatus("Uploading media...");
 
       try {
         const name = nameInput.value.trim();
         const message = messageInput.value.trim();
-        const file = photoInput.files?.[0];
+        const files = Array.from(mediaInput.files || []);
 
-        let imageUrl = null;
-        if (file) {
-          imageUrl = await uploadMemory(file);
+        const uploadedUrls = [];
+        for (let i = 0; i < files.length; i++) {
+          setStatus(`Uploading ${i + 1} of ${files.length}...`);
+          const url = await uploadMemory(files[i]);
+          uploadedUrls.push(url);
         }
+
+        const imageUrlValue = uploadedUrls.length
+          ? JSON.stringify(uploadedUrls)
+          : null;
 
         const { error: insertError } = await db
           .from(TABLE)
-          .insert([{ name, message, image_url: imageUrl }]);
+          .insert([{ name, message, image_url: imageUrlValue }]);
 
         if (insertError) throw insertError;
 
         form.reset();
-        preview.style.display = "none";
-        preview.src = "";
+        previewGrid.innerHTML = "";
         setStatus("Wish posted!", "ok");
         await loadWishes();
       } catch (err) {
