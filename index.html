@@ -287,6 +287,10 @@
           <input id="bDate" type="date" required />
         </div>
         <div class="field">
+          <label for="bTime">Time (optional)</label>
+          <input id="bTime" type="time" value="00:00" />
+        </div>
+        <div class="field">
           <label for="heroPhoto">Portrait Photo</label>
           <input id="heroPhoto" type="file" accept="image/*" required />
         </div>
@@ -372,7 +376,8 @@
       <div class="kicker">Special For You</div>
       <img class="avatar" id="gHero" alt="" />
       <h1 class="title-grad" id="gTitle">Happy Birthday</h1>
-      <div style="color:var(--muted);font-size:0.9rem;margin-bottom:10px;" id="gDate"></div>
+      <div style="color:var(--muted);font-size:0.9rem;margin-bottom:6px;" id="gDate"></div>
+      <div id="gCountdown" style="color:var(--gold);font-size:0.96rem;letter-spacing:0.08em;margin-bottom:12px;"></div>
 
       <canvas id="cakeCanvas" width="340" height="260"></canvas>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -640,6 +645,7 @@
             rel: document.getElementById("relType").value,
             name: document.getElementById("personName").value.trim(),
             date: document.getElementById("bDate").value,
+            time: document.getElementById("bTime").value || "00:00",
             hero: heroUrl,
             past: sectionState.pastWrap ? document.getElementById("pastText").value.trim() : "",
             now: sectionState.nowWrap ? document.getElementById("nowText").value.trim() : "",
@@ -679,6 +685,25 @@
           document.getElementById("gHero").src = d.hero || "";
           document.getElementById("gTitle").textContent = `Happy Birthday, ${d.name}`;
           document.getElementById("gDate").textContent = d.date || "";
+
+          const target = d.date ? new Date(`${d.date}T${d.time || "00:00"}:00`) : null;
+          const cdEl = document.getElementById("gCountdown");
+          if (target && !Number.isNaN(target.getTime())) {
+            const tickCd = () => {
+              const diff = target.getTime() - Date.now();
+              if (diff <= 0) {
+                cdEl.textContent = "It's time — Happy Birthday!";
+                return;
+              }
+              const days = Math.floor(diff / 86400000);
+              const hrs = Math.floor((diff % 86400000) / 3600000);
+              const mins = Math.floor((diff % 3600000) / 60000);
+              const secs = Math.floor((diff % 60000) / 1000);
+              cdEl.textContent = `${days}d ${hrs}h ${mins}m ${secs}s remaining`;
+            };
+            tickCd();
+            setInterval(tickCd, 1000);
+          }
 
           document.getElementById("gReasons").innerHTML = reasons.map(([ico, num, title, desc]) => `
             <div class="reason-card shine-target" onclick="this.classList.toggle('revealed')">
