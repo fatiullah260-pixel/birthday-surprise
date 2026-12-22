@@ -23,7 +23,31 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+      transition: background 0.6s ease;
     }
+    body.lights-off {
+      background: #020204;
+    }
+    body.lights-off .chapter,
+    body.lights-off .media-card {
+      opacity: 0.55;
+      transition: opacity 0.45s ease;
+    }
+    body.lights-off .stage-hero {
+      filter: drop-shadow(0 0 28px rgba(245, 201, 107, 0.22));
+    }
+    body.shining .avatar,
+    body.shining .chapter,
+    body.shining .media-card,
+    body.shining .btn {
+      box-shadow: 0 0 26px rgba(245, 201, 107, 0.42), 0 0 60px rgba(255, 241, 194, 0.14);
+    }
+    body.shining h1,
+    body.shining h2,
+    body.shining h3 {
+      filter: drop-shadow(0 0 14px rgba(245, 201, 107, 0.55));
+    }
+
     #fxCanvas {
       position: fixed;
       inset: 0;
@@ -122,12 +146,23 @@
       margin-top: 8px;
     }
     .picked-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: rgba(255,255,255,0.09);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 0.8rem;
       color: var(--muted);
+    }
+    .picked-chip button {
+      border: 0;
+      background: transparent;
+      color: #fb7185;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
     }
     .share-box {
       margin-top: 16px;
@@ -181,17 +216,24 @@
       z-index: 15;
       max-width: 740px;
       margin: 0 auto;
-      padding: 26px 16px 110px;
+      padding: 22px 16px 110px;
     }
     #giftView.active { display: block; }
+    .top-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
     .stage-hero {
-      min-height: 84vh;
+      min-height: 82vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px 10px;
+      padding: 18px 10px;
     }
     .avatar {
       width: 170px;
@@ -209,6 +251,12 @@
       display: block;
       margin: 8px auto 12px;
       cursor: pointer;
+    }
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .chapter {
       background: var(--glass);
@@ -259,7 +307,7 @@
       <div class="eyebrow">Gift Builder</div>
       <h1>Apna Birthday Gift Banayein</h1>
       <p style="color:var(--muted);margin:0 0 18px;">
-        Relation chunein, jo chapters chahiye unke liye Yes ya No rakhein, aur jitni marzi photos/videos add karein.
+        Relation chunein, jo sections chahiye unke liye Yes ya No rakhein, aur jitni marzi photos/videos jama karein.
       </p>
       <form id="buildForm">
         <div class="field">
@@ -330,10 +378,24 @@
           </div>
         </div>
 
-        <!-- Multi Photos / Videos with Add More -->
+        <!-- Ending Story (Optional) -->
         <div class="field">
           <div class="field-head">
-            <label for="storyPicker">Photos / Videos (multiple allowed)</label>
+            <label for="endingText">Ending Story (Optional)</label>
+            <div class="toggle-group" data-target="endingWrap">
+              <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
+              <button type="button" class="toggle-btn" data-val="no">No</button>
+            </div>
+          </div>
+          <div id="endingWrap">
+            <textarea id="endingText" rows="2" placeholder="Aakhri dilchasp baat ya dua..."></textarea>
+          </div>
+        </div>
+
+        <!-- Multi Photos / Videos (cumulative, no overwrite) -->
+        <div class="field">
+          <div class="field-head">
+            <label for="storyPicker">Photos / Videos (multiple accumulate)</label>
             <button type="button" class="btn btn-ghost btn-sm" id="addMoreMediaBtn">+ Add More</button>
           </div>
           <input id="storyPicker" type="file" accept="image/*,video/*" multiple />
@@ -360,6 +422,11 @@
 
   <!-- RECEIVER VIEW -->
   <section id="giftView">
+    <div class="top-controls">
+      <button type="button" class="btn btn-ghost btn-sm" id="lightsBtn">Lights: ON</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="shineBtn">Shining: OFF</button>
+    </div>
+
     <div class="stage-hero">
       <div class="eyebrow" id="gIntro">Someone Special For You</div>
       <img class="avatar" id="gHero" alt="Birthday" />
@@ -367,7 +434,10 @@
       <p style="color:var(--muted);margin:0 0 12px;" id="gDate"></p>
 
       <canvas id="cakeCanvas" width="370" height="285"></canvas>
-      <button class="btn" id="cutCakeBtn" type="button">Cut Cake & Blow Candles</button>
+      <div class="action-row">
+        <button class="btn" id="cutCakeBtn" type="button">Cut Cake & Blow Candles</button>
+        <button class="btn btn-ghost" id="relightBtn" type="button">Relight Candles</button>
+      </div>
       <p style="color:var(--gold);min-height:22px;margin:10px 0 0;" id="cakeNote"></p>
     </div>
 
@@ -396,6 +466,12 @@
     </div>
 
     <div id="gMedia"></div>
+
+    <div class="chapter" id="gEndingBox">
+      <div class="eyebrow">Finale Note</div>
+      <h3>Ending Story</h3>
+      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gEnding"></p>
+    </div>
   </section>
 
   <script>
@@ -457,11 +533,12 @@
       }
     };
 
-    // FX Canvas (Sparks + Snow)
+    // FX Canvas (Sparks + Snow + Optional Shining Dust)
     const fx = document.getElementById("fxCanvas");
     const fctx = fx.getContext("2d");
     const particles = [];
     let snowActive = false;
+    let shineActive = false;
 
     function resizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
     addEventListener("resize", resizeFx); resizeFx();
@@ -490,13 +567,25 @@
         });
       }
     }
+    function addShineDust(count = 2) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          kind: "shine",
+          x: Math.random() * fx.width, y: Math.random() * fx.height,
+          vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.6,
+          r: 1.2 + Math.random() * 2.2, a: 0.85, color: "#fff3c4"
+        });
+      }
+    }
     (function loopFx() {
       fctx.clearRect(0, 0, fx.width, fx.height);
       if (snowActive && Math.random() < 0.7) addSnowFlakes(3);
+      if (shineActive && Math.random() < 0.55) addShineDust(2);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx; p.y += p.vy;
         if (p.kind === "spark") { p.vy += 0.12; p.a -= 0.015; }
+        else if (p.kind === "shine") { p.a -= 0.02; }
         if (p.a <= 0 || p.y > fx.height + 25) { particles.splice(i, 1); continue; }
         fctx.globalAlpha = p.a;
         fctx.fillStyle = p.color;
@@ -580,11 +669,37 @@
       addSnowFlakes(90);
       document.getElementById("cakeNote").textContent = "Candles blown, cake cut, sparks & snowfall active!";
     };
+    document.getElementById("relightBtn").onclick = () => {
+      targetCut = 0;
+      lit = true;
+      smokeAlpha = 0;
+      document.getElementById("cakeNote").textContent = "Candles relit.";
+    };
 
-    async function uploadFile(file, folder) {
+    // Optional Lights & Shining toggles
+    const lightsBtn = document.getElementById("lightsBtn");
+    const shineBtn = document.getElementById("shineBtn");
+    let lightsOn = true;
+
+    lightsBtn.onclick = () => {
+      lightsOn = !lightsOn;
+      document.body.classList.toggle("lights-off", !lightsOn);
+      lightsBtn.textContent = `Lights: ${lightsOn ? "ON" : "OFF"}`;
+    };
+    shineBtn.onclick = () => {
+      shineActive = !shineActive;
+      document.body.classList.toggle("shining", shineActive);
+      shineBtn.textContent = `Shining: ${shineActive ? "ON" : "OFF"}`;
+      if (shineActive) burstSparks(65);
+    };
+
+    async function uploadFile(file, folder, index) {
       const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").toLowerCase();
-      const path = `gifts/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const { error } = await db.storage.from(BUCKET).upload(path, file, { upsert: false });
+      const path = `gifts/${folder}/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await db.storage.from(BUCKET).upload(path, file, {
+        contentType: file.type || "application/octet-stream",
+        upsert: false
+      });
       if (error) throw error;
       return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
@@ -594,8 +709,7 @@
     if (!cardCode) {
       document.getElementById("builder").style.display = "block";
 
-      // Yes/No toggles
-      const sectionState = { pastWrap: true, nowWrap: true, futureWrap: true };
+      const sectionState = { pastWrap: true, nowWrap: true, futureWrap: true, endingWrap: true };
       document.querySelectorAll(".toggle-group").forEach((grp) => {
         const targetId = grp.dataset.target;
         const wrap = document.getElementById(targetId);
@@ -610,15 +724,20 @@
         });
       });
 
-      // Accumulate multiple files across picks
       const pickedFiles = [];
       const storyPicker = document.getElementById("storyPicker");
       const pickedList = document.getElementById("pickedList");
 
       function renderPicked() {
         pickedList.innerHTML = pickedFiles.map((f, idx) =>
-          `<span class="picked-chip">${idx + 1}. ${f.name}</span>`
+          `<span class="picked-chip">${idx + 1}. ${f.name} <button type="button" data-idx="${idx}">×</button></span>`
         ).join("");
+        pickedList.querySelectorAll("button").forEach((b) => {
+          b.onclick = () => {
+            pickedFiles.splice(Number(b.dataset.idx), 1);
+            renderPicked();
+          };
+        });
       }
 
       storyPicker.onchange = () => {
@@ -635,11 +754,11 @@
         btn.textContent = "Uploading gift...";
         try {
           const code = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 12);
-          const heroUrl = await uploadFile(document.getElementById("heroPhoto").files[0], code);
+          const heroUrl = await uploadFile(document.getElementById("heroPhoto").files[0], code, "hero");
           const media = [];
           for (let i = 0; i < pickedFiles.length; i++) {
             btn.textContent = `Uploading media ${i + 1}/${pickedFiles.length}...`;
-            media.push(await uploadFile(pickedFiles[i], code));
+            media.push(await uploadFile(pickedFiles[i], code, i));
           }
 
           const payload = {
@@ -650,17 +769,21 @@
             past: sectionState.pastWrap ? document.getElementById("pastText").value.trim() : "",
             now: sectionState.nowWrap ? document.getElementById("nowText").value.trim() : "",
             future: sectionState.futureWrap ? document.getElementById("futureText").value.trim() : "",
+            ending: sectionState.endingWrap ? document.getElementById("endingText").value.trim() : "",
             media
           };
 
           const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-          const { error } = await db.storage.from(BUCKET).upload(`gifts/${code}/gift.json`, blob, { upsert: true });
+          const { error } = await db.storage.from(BUCKET).upload(`gifts/${code}/gift.json`, blob, {
+            contentType: "application/json",
+            upsert: true
+          });
           if (error) throw error;
 
           const link = `${location.origin}${location.pathname}?card=${code}`;
           const box = document.getElementById("shareBox");
           box.style.display = "block";
-          box.innerHTML = `<b>Shareable Gift Link:</b><br><a href="${link}" style="color:var(--gold)">${link}</a>`;
+          box.innerHTML = `<b>Shareable Gift Link (${media.length} media files):</b><br><a href="${link}" style="color:var(--gold)">${link}</a>`;
         } catch (err) {
           alert("Error: " + err.message);
         } finally {
@@ -698,6 +821,7 @@
           setBox("gPastBox", "gPast", d.past);
           setBox("gNowBox", "gNow", d.now);
           setBox("gFutureBox", "gFuture", d.future);
+          setBox("gEndingBox", "gEnding", d.ending);
 
           document.getElementById("gTraits").innerHTML = preset.traits
             .map(([t, s]) => `<div class="trait"><b>${t}</b><span>${s}</span></div>`)
