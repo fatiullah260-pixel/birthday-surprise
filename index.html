@@ -364,6 +364,14 @@
       <h1 class="title-grad" style="font-size:1.7rem;">Create Gift Link</h1>
       <form id="buildForm">
         <div class="field">
+          <label for="occasionType">Occasion</label>
+          <select id="occasionType">
+            <option value="birthday">Birthday</option>
+            <option value="anniversary">Anniversary</option>
+            <option value="newyear">New Year</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="relType">Relation</label>
           <select id="relType">
             <option value="partner">Partner</option>
@@ -455,7 +463,7 @@
     <div class="panel-c r"></div>
     <div class="curtain-box">
       <div class="kicker">Special For You</div>
-      <h2 class="title-grad" style="margin:0 0 14px;">Happy Birthday</h2>
+      <h2 class="title-grad" id="curtainTitle" style="margin:0 0 14px;">Special For You</h2>
       <button class="btn" id="openCurtainBtn" type="button">Enter</button>
     </div>
   </section>
@@ -493,7 +501,7 @@
     </div>
 
     <div class="hero-box shine-target">
-      <div class="kicker">Special For You</div>
+      <div class="kicker" id="gOccasionKicker">Special For You</div>
       <img class="avatar" id="gHero" alt="" />
       <h1 class="title-grad" id="gTitle">Happy Birthday</h1>
       <div style="color:var(--muted);font-size:0.9rem;margin-bottom:6px;" id="gDate"></div>
@@ -546,43 +554,92 @@
     const BUCKET = "memories";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const reasonSets = {
-      partner: [
-        ["✨", "REASON 01", "Your Kindness", "You have a quiet way of making everyone around you feel seen, safe, and genuinely valued—never asking for anything in return."],
-        ["💬", "REASON 02", "Your Radiant Energy", "The moment you walk in or send a message, the whole mood shifts. You bring warmth and lightness to even the heaviest days."],
-        ["😂", "REASON 03", "Your Laugh", "Honestly, it’s my favorite sound—guaranteed to turn even the longest, most exhausting day completely around."],
-        ["🌌", "REASON 04", "Your Mind", "The way you think, notice small details, and stay thoughtful even when things get complicated is something I truly admire."],
-        ["🕯️", "REASON 05", "Your Presence", "You don’t even have to try—just being around you brings a calm, grounding peace that’s rare to find."]
-      ],
-      sister: [
-        ["✨", "REASON 01", "Your Kindness", "You always look out for everyone else first, silently carrying care and warmth in everything you do."],
-        ["💬", "REASON 02", "Your Radiant Energy", "You fill our home with life and positivity—without you, even the best days feel a little incomplete."],
-        ["😂", "REASON 03", "Your Laugh", "No matter how stressful things get, your laugh has a way of making everything feel lighter in an instant."],
-        ["🌌", "REASON 04", "Your Mind", "Smart, fearless, and always honest—you know how to handle tough moments with grace."],
-        ["🕯️", "REASON 05", "Your Presence", "Having you as a sister is one of the quietest, strongest blessings in life."]
-      ],
-      brother: [
-        ["✨", "REASON 01", "Your Kindness", "You may not always say it out loud, but your actions always show how deeply you care and stand by the people you love."],
-        ["💬", "REASON 02", "Your Radiant Energy", "Steady, real, and reassuring—your vibe gives everyone around you confidence and comfort."],
-        ["😂", "REASON 03", "Your Laugh", "Instant stress relief. One joke or laugh from you is enough to reset the entire mood."],
-        ["🌌", "REASON 04", "Your Mind", "Sharp, practical, and loyal—you always know how to cut through the noise and give real advice."],
-        ["🕯️", "REASON 05", "Your Presence", "Just knowing you’re in my corner makes life feel a whole lot easier to face."]
-      ],
-      friend: [
-        ["✨", "REASON 01", "Your Kindness", "You show up through every high and low—real support without drama, always genuine."],
-        ["💬", "REASON 02", "Your Radiant Energy", "Unmatched vibe. You somehow turn ordinary hangouts and random talks into memories worth keeping."],
-        ["😂", "REASON 03", "Your Laugh", "The kind of laugh that’s impossible not to join in on—pure, unfiltered joy."],
-        ["🌌", "REASON 04", "Your Mind", "Honest, sharp, and wise—you always tell it like it is, in the best way possible."],
-        ["🕯️", "REASON 05", "Your Presence", "Friends like you are rare. Thank you for always staying real."]
-      ],
-      teacher: [
-        ["✨", "REASON 01", "Your Kindness", "Your patience and genuine care have shaped our growth far more than any textbook ever could."],
-        ["💬", "REASON 02", "Your Radiant Energy", "You inspire curiosity and confidence every single day, making learning something to look forward to."],
-        ["😂", "REASON 03", "Your Laugh", "The warmth and lightness you bring to every room make you unforgettable beyond your lessons."],
-        ["🌌", "REASON 04", "Your Mind", "Clarity, depth, and integrity—your perspective leaves a lasting mark on everyone you teach."],
-        ["🕯️", "REASON 05", "Your Presence", "Your guidance stays with us long after class ends. Truly grateful for your impact."]
-      ]
+    const occasionMeta = {
+      birthday: {
+        kicker: "Birthday Edition",
+        curtain: "Happy Birthday",
+        greeting: (name) => `Happy Birthday, ${name}`,
+        done: "It's time — Happy Birthday!"
+      },
+      anniversary: {
+        kicker: "Anniversary Edition",
+        curtain: "Happy Anniversary",
+        greeting: (name) => `Happy Anniversary, ${name}`,
+        done: "It's time — Happy Anniversary!"
+      },
+      newyear: {
+        kicker: "New Year Edition",
+        curtain: "Happy New Year",
+        greeting: (name) => `Happy New Year, ${name}`,
+        done: "It's time — Happy New Year!"
+      }
     };
+
+    const reasonSets = {
+      birthday: {
+        partner: [
+          ["✨", "REASON 01", "Your Kindness", "You have a quiet way of making everyone around you feel seen, safe, and genuinely valued—never asking for anything in return."],
+          ["💬", "REASON 02", "Your Radiant Energy", "The moment you walk in or send a message, the whole mood shifts. You bring warmth and lightness to even the heaviest days."],
+          ["😂", "REASON 03", "Your Laugh", "Honestly, it’s my favorite sound—guaranteed to turn even the longest, most exhausting day completely around."],
+          ["🌌", "REASON 04", "Your Mind", "The way you think, notice small details, and stay thoughtful even when things get complicated is something I truly admire."],
+          ["🕯️", "REASON 05", "Your Presence", "You don’t even have to try—just being around you brings a calm, grounding peace that’s rare to find."]
+        ],
+        sister: [
+          ["✨", "REASON 01", "Your Kindness", "You always look out for everyone else first, silently carrying care and warmth in everything you do."],
+          ["💬", "REASON 02", "Your Radiant Energy", "You fill our home with life and positivity—without you, even the best days feel a little incomplete."],
+          ["😂", "REASON 03", "Your Laugh", "No matter how stressful things get, your laugh has a way of making everything feel lighter in an instant."],
+          ["🌌", "REASON 04", "Your Mind", "Smart, fearless, and always honest—you know how to handle tough moments with grace."],
+          ["🕯️", "REASON 05", "Your Presence", "Having you as a sister is one of the quietest, strongest blessings in life."]
+        ],
+        brother: [
+          ["✨", "REASON 01", "Your Kindness", "You may not always say it out loud, but your actions always show how deeply you care and stand by the people you love."],
+          ["💬", "REASON 02", "Your Radiant Energy", "Steady, real, and reassuring—your vibe gives everyone around you confidence and comfort."],
+          ["😂", "REASON 03", "Your Laugh", "Instant stress relief. One joke or laugh from you is enough to reset the entire mood."],
+          ["🌌", "REASON 04", "Your Mind", "Sharp, practical, and loyal—you always know how to cut through the noise and give real advice."],
+          ["🕯️", "REASON 05", "Your Presence", "Just knowing you’re in my corner makes life feel a whole lot easier to face."]
+        ],
+        friend: [
+          ["✨", "REASON 01", "Your Kindness", "You show up through every high and low—real support without drama, always genuine."],
+          ["💬", "REASON 02", "Your Radiant Energy", "Unmatched vibe. You somehow turn ordinary hangouts and random talks into memories worth keeping."],
+          ["😂", "REASON 03", "Your Laugh", "The kind of laugh that’s impossible not to join in on—pure, unfiltered joy."],
+          ["🌌", "REASON 04", "Your Mind", "Honest, sharp, and wise—you always tell it like it is, in the best way possible."],
+          ["🕯️", "REASON 05", "Your Presence", "Friends like you are rare. Thank you for always staying real."]
+        ],
+        teacher: [
+          ["✨", "REASON 01", "Your Kindness", "Your patience and genuine care have shaped our growth far more than any textbook ever could."],
+          ["💬", "REASON 02", "Your Radiant Energy", "You inspire curiosity and confidence every single day, making learning something to look forward to."],
+          ["😂", "REASON 03", "Your Laugh", "The warmth and lightness you bring to every room make you unforgettable beyond your lessons."],
+          ["🌌", "REASON 04", "Your Mind", "Clarity, depth, and integrity—your perspective leaves a lasting mark on everyone you teach."],
+          ["🕯️", "REASON 05", "Your Presence", "Your guidance stays with us long after class ends. Truly grateful for your impact."]
+        ]
+      },
+      anniversary: {
+        partner: [
+          ["💞", "VOW 01", "Growing Together", "Every year with you proves that real love isn’t just sparks—it’s choosing each other again on ordinary days."],
+          ["🕰️", "VOW 02", "Shared Memories", "From late-night talks to quiet mornings, every chapter we’ve written together feels like my favorite story."],
+          ["🌿", "VOW 03", "Safe Harbor", "Through busy seasons and changes, you’ve remained the calmest, truest place I get to return to."],
+          ["✨", "VOW 04", "Still Laughing", "We still find reasons to smile over the smallest inside jokes—and I never want that to fade."],
+          ["🕯️", "VOW 05", "Next Chapters", "Here’s to every milestone still ahead of us, hand in hand."]
+        ]
+      },
+      newyear: {
+        partner: [
+          ["🎆", "WISH 01", "Fresh Beginnings", "May this new year bring gentle mornings, clear answers, and doors opening effortlessly for you."],
+          ["✨", "WISH 02", "Brighter Days", "Less stress, deeper peace, and moments that remind you how much you’re appreciated."],
+          ["🥂", "WISH 03", "Bold Dreams", "Every goal you’ve been holding quietly—may this be the year it takes shape."],
+          ["🌌", "WISH 04", "Good Health", "Strength in your body, warmth in your heart, and steadiness in every step."],
+          ["🕯️", "WISH 05", "Side by Side", "Whatever the calendar brings, I’m glad to walk into it with you."]
+        ]
+      }
+    };
+    reasonSets.anniversary.sister = reasonSets.birthday.sister;
+    reasonSets.anniversary.brother = reasonSets.birthday.brother;
+    reasonSets.anniversary.friend = reasonSets.birthday.friend;
+    reasonSets.anniversary.teacher = reasonSets.birthday.teacher;
+    reasonSets.newyear.sister = reasonSets.birthday.sister;
+    reasonSets.newyear.brother = reasonSets.birthday.brother;
+    reasonSets.newyear.friend = reasonSets.birthday.friend;
+    reasonSets.newyear.teacher = reasonSets.birthday.teacher;
 
     // FX Canvas: Sparks + Controllable Snow + Gold Twinkle Dust
     const fx = document.getElementById("fxCanvas");
@@ -784,6 +841,7 @@
             media.push(await uploadFile(pickedFiles[i], code, i));
           }
           const payload = {
+            occasion: document.getElementById("occasionType").value,
             rel: document.getElementById("relType").value,
             name: document.getElementById("personName").value.trim(),
             date: document.getElementById("bDate").value,
@@ -822,11 +880,15 @@
           const res = await fetch(url, { cache: "no-store" });
           if (!res.ok) throw new Error();
           const d = await res.json();
-          const reasons = reasonSets[d.rel] || reasonSets.partner;
+          const occ = occasionMeta[d.occasion] || occasionMeta.birthday;
+          const occReasons = reasonSets[d.occasion] || reasonSets.birthday;
+          const reasons = occReasons[d.rel] || occReasons.partner;
 
+          document.getElementById("curtainTitle").textContent = occ.curtain;
+          document.getElementById("gOccasionKicker").textContent = occ.kicker;
           document.getElementById("coupleStage").style.display = d.rel === "partner" ? "block" : "none";
           document.getElementById("gHero").src = d.hero || "";
-          document.getElementById("gTitle").textContent = `Happy Birthday, ${d.name}`;
+          document.getElementById("gTitle").textContent = occ.greeting(d.name || "");
           document.getElementById("gDate").textContent = d.date || "";
 
           const target = d.date ? new Date(`${d.date}T${d.time || "00:00"}:00`) : null;
@@ -835,7 +897,7 @@
             const tickCd = () => {
               const diff = target.getTime() - Date.now();
               if (diff <= 0) {
-                cdEl.textContent = "It's time — Happy Birthday!";
+                cdEl.textContent = `It's time — ${occ.done}`;
                 return;
               }
               const days = Math.floor(diff / 86400000);
