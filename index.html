@@ -36,7 +36,7 @@
       z-index: 50;
     }
 
-    /* Real Lighting Overlay (above cards, pointer-events: none) */
+    /* Real Lighting Overlay */
     #lightOverlay {
       position: fixed;
       inset: 0;
@@ -55,15 +55,8 @@
       opacity: 1;
       background: rgba(1, 1, 4, 0.72);
     }
-    body.lights-off .hero-box,
-    body.lights-off .couple-stage,
-    body.lights-off .reason-card,
-    body.lights-off .chapter-card,
-    body.lights-off .media-card {
-      border-color: rgba(245, 201, 107, 0.12);
-    }
 
-    /* New Royal Gold Rim & Twinkle Shining */
+    /* Royal Gold Rim & Twinkle Shining */
     @keyframes royalPulse {
       0%, 100% {
         box-shadow:
@@ -253,52 +246,60 @@
       text-align: center;
       position: relative;
     }
-    .couple-svg {
-      width: 240px;
-      height: 126px;
-      display: block;
-      margin: 0 auto;
-    }
-    .couple-left {
-      transform-origin: 85px 115px;
-      animation: leanRight 3.2s ease-in-out infinite alternate;
-    }
-    .couple-right {
-      transform-origin: 155px 115px;
-      animation: leanLeft 3.2s ease-in-out infinite alternate;
-    }
-    @keyframes leanRight {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(7deg); }
-    }
-    @keyframes leanLeft {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(-7deg); }
-    }
-    .heart-float {
-      animation: heartRise 2.4s ease-out infinite;
-    }
+    .couple-svg { width: 240px; height: 126px; display: block; margin: 0 auto; }
+    .couple-left { transform-origin: 85px 115px; animation: leanRight 3.2s ease-in-out infinite alternate; }
+    .couple-right { transform-origin: 155px 115px; animation: leanLeft 3.2s ease-in-out infinite alternate; }
+    @keyframes leanRight { 0% { transform: rotate(0deg); } 100% { transform: rotate(7deg); } }
+    @keyframes leanLeft { 0% { transform: rotate(0deg); } 100% { transform: rotate(-7deg); } }
+    .heart-float { animation: heartRise 2.4s ease-out infinite; }
     @keyframes heartRise {
       0% { transform: translateY(8px) scale(0.75); opacity: 0; }
       35% { opacity: 1; }
       100% { transform: translateY(-28px) scale(1.15); opacity: 0; }
     }
 
-    #cakeCanvas {
-      width: min(340px, 92vw); height: 260px; display: block; margin: 6px auto 10px;
+    /* Event stages */
+    .event-stage { display: none; margin: 8px 0 12px; }
+    .event-stage.active { display: block; }
+    #cakeCanvas { width: min(340px, 92vw); height: 265px; display: block; margin: 0 auto 10px; }
+
+    /* Anniversary Ring Box */
+    .ring-box {
+      width: 220px; height: 155px; margin: 10px auto 14px; border-radius: 22px;
+      background: radial-gradient(circle at 50% 35%, rgba(245,201,107,0.22), rgba(20,14,32,0.95));
+      border: 1px solid rgba(245,201,107,0.45);
+      display: flex; align-items: center; justify-content: center; gap: 10px; position: relative;
     }
+    .ring {
+      width: 58px; height: 58px; border-radius: 50%;
+      border: 6px solid var(--gold); box-shadow: 0 0 18px rgba(245,201,107,0.45);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ring.r2 { margin-left: -24px; border-color: #fff2c6; }
+    .ring-box.open .ring.r1 { transform: translateX(-12px) translateY(-8px) scale(1.08); }
+    .ring-box.open .ring.r2 { transform: translateX(12px) translateY(-8px) scale(1.08); }
+
+    /* New Year Drop Ball */
+    .ny-orb-wrap {
+      width: 220px; height: 165px; margin: 10px auto 14px; border-radius: 22px;
+      background: radial-gradient(circle at 50% 25%, rgba(167,139,250,0.24), rgba(10,12,26,0.96));
+      border: 1px solid rgba(167,139,250,0.4); position: relative; overflow: hidden;
+    }
+    .ny-wire { position: absolute; left: 50%; top: 0; width: 2px; height: 34px; background: rgba(245,201,107,0.7); transform: translateX(-50%); }
+    .ny-orb {
+      width: 72px; height: 72px; border-radius: 50%; position: absolute; left: 50%; top: 34px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle at 30% 30%, #fff7d6, var(--gold) 55%, #b45309);
+      box-shadow: 0 0 28px rgba(245,201,107,0.75);
+      transition: top 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s ease;
+    }
+    .ny-orb-wrap.dropped .ny-orb { top: 76px; transform: translateX(-50%) scale(1.16); }
 
     /* Tap-to-reveal reason cards */
     .reason-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 20px;
-      margin-bottom: 14px;
-      text-align: center;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.2s ease, border-color 0.25s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 28px 20px; margin-bottom: 14px; text-align: center; cursor: pointer;
+      position: relative; transition: transform 0.2s ease, border-color 0.25s ease;
     }
     .reason-card:hover { transform: translateY(-2px); border-color: rgba(245,201,107,0.45); }
     .reason-emoji { font-size: 1.9rem; margin-bottom: 10px; }
@@ -312,24 +313,15 @@
 
     /* Journey chapters */
     .journey-head { text-align: center; margin: 28px 0 16px; }
-    .journey-head h2 {
-      margin: 4px 0 6px;
-      font-size: 2rem;
-      line-height: 1.1;
-    }
+    .journey-head h2 { margin: 4px 0 6px; font-size: 2rem; line-height: 1.1; }
     .journey-head em {
       font-style: italic;
       background: linear-gradient(90deg, var(--rose), var(--violet));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .chapter-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 14px;
-      position: relative;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 20px; margin-bottom: 14px; position: relative;
     }
     .chapter-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .chapter-pill {
@@ -340,14 +332,10 @@
     .chapter-text { margin: 0; color: var(--muted); line-height: 1.6; }
 
     .media-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 14px; margin-bottom: 18px;
-      position: relative;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 14px; margin-bottom: 18px; position: relative;
     }
-    .media-label {
-      font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 10px;
-    }
+    .media-label { font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
     .media-card img, .media-card video {
       width: 100%; max-height: 440px; object-fit: cover; border-radius: 16px; display: block; background: #000;
     }
@@ -366,9 +354,9 @@
         <div class="field">
           <label for="occasionType">Occasion</label>
           <select id="occasionType">
-            <option value="birthday">Birthday</option>
-            <option value="anniversary">Anniversary</option>
-            <option value="newyear">New Year</option>
+            <option value="birthday">Birthday (Cake Cutting)</option>
+            <option value="anniversary">Anniversary (Ring Seal)</option>
+            <option value="newyear">New Year (Ball Drop & Fireworks)</option>
           </select>
         </div>
         <div class="field">
@@ -507,12 +495,40 @@
       <div style="color:var(--muted);font-size:0.9rem;margin-bottom:6px;" id="gDate"></div>
       <div id="gCountdown" style="color:var(--gold);font-size:0.96rem;letter-spacing:0.08em;margin-bottom:12px;"></div>
 
-      <canvas id="cakeCanvas" width="340" height="260"></canvas>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-        <button type="button" class="btn" id="cutCakeBtn">Cut Cake</button>
-        <button type="button" class="btn btn-ghost" id="relightBtn">Relight</button>
+      <!-- BIRTHDAY EVENT: Detailed 3D-style Cake -->
+      <div class="event-stage" id="stageBirthday">
+        <canvas id="cakeCanvas" width="340" height="265"></canvas>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn" id="cutCakeBtn">Cut Cake</button>
+          <button type="button" class="btn btn-ghost" id="relightBtn">Relight</button>
+        </div>
       </div>
-      <div style="color:var(--gold);font-size:0.88rem;min-height:20px;margin-top:8px;" id="cakeStatus"></div>
+
+      <!-- ANNIVERSARY EVENT: Ring Seal -->
+      <div class="event-stage" id="stageAnniversary">
+        <div class="ring-box" id="ringBox">
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn" id="openRingsBtn">Unseal Rings</button>
+          <button type="button" class="btn btn-ghost" id="resetRingsBtn">Reset</button>
+        </div>
+      </div>
+
+      <!-- NEW YEAR EVENT: Midnight Ball Drop & Fireworks -->
+      <div class="event-stage" id="stageNewYear">
+        <div class="ny-orb-wrap" id="nyOrbWrap">
+          <div class="ny-wire"></div>
+          <div class="ny-orb"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn" id="dropBallBtn">Drop Ball & Launch</button>
+          <button type="button" class="btn btn-ghost" id="fireworksBtn">More Fireworks</button>
+        </div>
+      </div>
+
+      <div style="color:var(--gold);font-size:0.88rem;min-height:20px;margin-top:10px;" id="eventStatus"></div>
     </div>
 
     <div id="gReasons"></div>
@@ -555,65 +571,53 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const occasionMeta = {
-      birthday: {
-        kicker: "Birthday Edition",
-        curtain: "Happy Birthday",
-        greeting: (name) => `Happy Birthday, ${name}`,
-        done: "It's time — Happy Birthday!"
-      },
-      anniversary: {
-        kicker: "Anniversary Edition",
-        curtain: "Happy Anniversary",
-        greeting: (name) => `Happy Anniversary, ${name}`,
-        done: "It's time — Happy Anniversary!"
-      },
-      newyear: {
-        kicker: "New Year Edition",
-        curtain: "Happy New Year",
-        greeting: (name) => `Happy New Year, ${name}`,
-        done: "It's time — Happy New Year!"
-      }
+      birthday: { kicker: "Birthday Edition", curtain: "Happy Birthday", greeting: (n) => `Happy Birthday, ${n}`, done: "It's time — Happy Birthday!" },
+      anniversary: { kicker: "Anniversary Edition", curtain: "Happy Anniversary", greeting: (n) => `Happy Anniversary, ${n}`, done: "It's time — Happy Anniversary!" },
+      newyear: { kicker: "New Year Edition", curtain: "Happy New Year", greeting: (n) => `Happy New Year, ${n}`, done: "It's time — Happy New Year!" }
+    };
+
+    const baseReasons = {
+      partner: [
+        ["✨", "REASON 01", "Your Kindness", "You have a quiet way of making everyone around you feel seen, safe, and genuinely valued—never asking for anything in return."],
+        ["💬", "REASON 02", "Your Radiant Energy", "The moment you walk in or send a message, the whole mood shifts. You bring warmth and lightness to even the heaviest days."],
+        ["😂", "REASON 03", "Your Laugh", "Honestly, it’s my favorite sound—guaranteed to turn even the longest, most exhausting day completely around."],
+        ["🌌", "REASON 04", "Your Mind", "The way you think, notice small details, and stay thoughtful even when things get complicated is something I truly admire."],
+        ["🕯️", "REASON 05", "Your Presence", "You don’t even have to try—just being around you brings a calm, grounding peace that’s rare to find."]
+      ],
+      sister: [
+        ["✨", "REASON 01", "Your Kindness", "You always look out for everyone else first, silently carrying care and warmth in everything you do."],
+        ["💬", "REASON 02", "Your Radiant Energy", "You fill our home with life and positivity—without you, even the best days feel a little incomplete."],
+        ["😂", "REASON 03", "Your Laugh", "No matter how stressful things get, your laugh has a way of making everything feel lighter in an instant."],
+        ["🌌", "REASON 04", "Your Mind", "Smart, fearless, and always honest—you know how to handle tough moments with grace."],
+        ["🕯️", "REASON 05", "Your Presence", "Having you as a sister is one of the quietest, strongest blessings in life."]
+      ],
+      brother: [
+        ["✨", "REASON 01", "Your Kindness", "You may not always say it out loud, but your actions always show how deeply you care and stand by the people you love."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Steady, real, and reassuring—your vibe gives everyone around you confidence and comfort."],
+        ["😂", "REASON 03", "Your Laugh", "Instant stress relief. One joke or laugh from you is enough to reset the entire mood."],
+        ["🌌", "REASON 04", "Your Mind", "Sharp, practical, and loyal—you always know how to cut through the noise and give real advice."],
+        ["🕯️", "REASON 05", "Your Presence", "Just knowing you’re in my corner makes life feel a whole lot easier to face."]
+      ],
+      friend: [
+        ["✨", "REASON 01", "Your Kindness", "You show up through every high and low—real support without drama, always genuine."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Unmatched vibe. You somehow turn ordinary hangouts and random talks into memories worth keeping."],
+        ["😂", "REASON 03", "Your Laugh", "The kind of laugh that’s impossible not to join in on—pure, unfiltered joy."],
+        ["🌌", "REASON 04", "Your Mind", "Honest, sharp, and wise—you always tell it like it is, in the best way possible."],
+        ["🕯️", "REASON 05", "Your Presence", "Friends like you are rare. Thank you for always staying real."]
+      ],
+      teacher: [
+        ["✨", "REASON 01", "Your Kindness", "Your patience and genuine care have shaped our growth far more than any textbook ever could."],
+        ["💬", "REASON 02", "Your Radiant Energy", "You inspire curiosity and confidence every single day, making learning something to look forward to."],
+        ["😂", "REASON 03", "Your Laugh", "The warmth and lightness you bring to every room make you unforgettable beyond your lessons."],
+        ["🌌", "REASON 04", "Your Mind", "Clarity, depth, and integrity—your perspective leaves a lasting mark on everyone you teach."],
+        ["🕯️", "REASON 05", "Your Presence", "Your guidance stays with us long after class ends. Truly grateful for your impact."]
+      ]
     };
 
     const reasonSets = {
-      birthday: {
-        partner: [
-          ["✨", "REASON 01", "Your Kindness", "You have a quiet way of making everyone around you feel seen, safe, and genuinely valued—never asking for anything in return."],
-          ["💬", "REASON 02", "Your Radiant Energy", "The moment you walk in or send a message, the whole mood shifts. You bring warmth and lightness to even the heaviest days."],
-          ["😂", "REASON 03", "Your Laugh", "Honestly, it’s my favorite sound—guaranteed to turn even the longest, most exhausting day completely around."],
-          ["🌌", "REASON 04", "Your Mind", "The way you think, notice small details, and stay thoughtful even when things get complicated is something I truly admire."],
-          ["🕯️", "REASON 05", "Your Presence", "You don’t even have to try—just being around you brings a calm, grounding peace that’s rare to find."]
-        ],
-        sister: [
-          ["✨", "REASON 01", "Your Kindness", "You always look out for everyone else first, silently carrying care and warmth in everything you do."],
-          ["💬", "REASON 02", "Your Radiant Energy", "You fill our home with life and positivity—without you, even the best days feel a little incomplete."],
-          ["😂", "REASON 03", "Your Laugh", "No matter how stressful things get, your laugh has a way of making everything feel lighter in an instant."],
-          ["🌌", "REASON 04", "Your Mind", "Smart, fearless, and always honest—you know how to handle tough moments with grace."],
-          ["🕯️", "REASON 05", "Your Presence", "Having you as a sister is one of the quietest, strongest blessings in life."]
-        ],
-        brother: [
-          ["✨", "REASON 01", "Your Kindness", "You may not always say it out loud, but your actions always show how deeply you care and stand by the people you love."],
-          ["💬", "REASON 02", "Your Radiant Energy", "Steady, real, and reassuring—your vibe gives everyone around you confidence and comfort."],
-          ["😂", "REASON 03", "Your Laugh", "Instant stress relief. One joke or laugh from you is enough to reset the entire mood."],
-          ["🌌", "REASON 04", "Your Mind", "Sharp, practical, and loyal—you always know how to cut through the noise and give real advice."],
-          ["🕯️", "REASON 05", "Your Presence", "Just knowing you’re in my corner makes life feel a whole lot easier to face."]
-        ],
-        friend: [
-          ["✨", "REASON 01", "Your Kindness", "You show up through every high and low—real support without drama, always genuine."],
-          ["💬", "REASON 02", "Your Radiant Energy", "Unmatched vibe. You somehow turn ordinary hangouts and random talks into memories worth keeping."],
-          ["😂", "REASON 03", "Your Laugh", "The kind of laugh that’s impossible not to join in on—pure, unfiltered joy."],
-          ["🌌", "REASON 04", "Your Mind", "Honest, sharp, and wise—you always tell it like it is, in the best way possible."],
-          ["🕯️", "REASON 05", "Your Presence", "Friends like you are rare. Thank you for always staying real."]
-        ],
-        teacher: [
-          ["✨", "REASON 01", "Your Kindness", "Your patience and genuine care have shaped our growth far more than any textbook ever could."],
-          ["💬", "REASON 02", "Your Radiant Energy", "You inspire curiosity and confidence every single day, making learning something to look forward to."],
-          ["😂", "REASON 03", "Your Laugh", "The warmth and lightness you bring to every room make you unforgettable beyond your lessons."],
-          ["🌌", "REASON 04", "Your Mind", "Clarity, depth, and integrity—your perspective leaves a lasting mark on everyone you teach."],
-          ["🕯️", "REASON 05", "Your Presence", "Your guidance stays with us long after class ends. Truly grateful for your impact."]
-        ]
-      },
+      birthday: baseReasons,
       anniversary: {
+        ...baseReasons,
         partner: [
           ["💞", "VOW 01", "Growing Together", "Every year with you proves that real love isn’t just sparks—it’s choosing each other again on ordinary days."],
           ["🕰️", "VOW 02", "Shared Memories", "From late-night talks to quiet mornings, every chapter we’ve written together feels like my favorite story."],
@@ -623,6 +627,7 @@
         ]
       },
       newyear: {
+        ...baseReasons,
         partner: [
           ["🎆", "WISH 01", "Fresh Beginnings", "May this new year bring gentle mornings, clear answers, and doors opening effortlessly for you."],
           ["✨", "WISH 02", "Brighter Days", "Less stress, deeper peace, and moments that remind you how much you’re appreciated."],
@@ -632,16 +637,8 @@
         ]
       }
     };
-    reasonSets.anniversary.sister = reasonSets.birthday.sister;
-    reasonSets.anniversary.brother = reasonSets.birthday.brother;
-    reasonSets.anniversary.friend = reasonSets.birthday.friend;
-    reasonSets.anniversary.teacher = reasonSets.birthday.teacher;
-    reasonSets.newyear.sister = reasonSets.birthday.sister;
-    reasonSets.newyear.brother = reasonSets.birthday.brother;
-    reasonSets.newyear.friend = reasonSets.birthday.friend;
-    reasonSets.newyear.teacher = reasonSets.birthday.teacher;
 
-    // FX Canvas: Sparks + Controllable Snow + Gold Twinkle Dust
+    // FX Canvas
     const fx = document.getElementById("fxCanvas");
     const fctx = fx.getContext("2d");
     const particles = [];
@@ -650,34 +647,27 @@
     function resizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
     addEventListener("resize", resizeFx); resizeFx();
 
-    function burstSparks(count = 160) {
+    function burstSparks(count = 160, cx = fx.width / 2, cy = fx.height * 0.42) {
       const cols = ["#fff7d6", "#f5c96b", "#c084fc", "#f472b6", "#38bdf8"];
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 2 + Math.random() * 8;
-        particles.push({
-          kind: "spark", x: fx.width / 2, y: fx.height * 0.45,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
-          r: 1.5 + Math.random() * 3, a: 1, color: cols[Math.floor(Math.random() * cols.length)]
-        });
+        const spd = 2.2 + Math.random() * 8.5;
+        particles.push({ kind: "spark", x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.4, r: 1.5 + Math.random() * 3.2, a: 1, color: cols[Math.floor(Math.random() * cols.length)] });
       }
+    }
+    function launchFireworkVolley() {
+      burstSparks(120, fx.width * 0.28, fx.height * 0.28);
+      setTimeout(() => burstSparks(130, fx.width * 0.72, fx.height * 0.25), 240);
+      setTimeout(() => burstSparks(150, fx.width * 0.5, fx.height * 0.22), 500);
     }
     function spawnSnow(n = 8) {
       for (let i = 0; i < n; i++) {
-        particles.push({
-          kind: "snow", x: Math.random() * fx.width, y: -10 - Math.random() * 40,
-          vx: (Math.random() - 0.5) * 1.4, vy: 1.5 + Math.random() * 2.5,
-          r: 1.6 + Math.random() * 3.2, a: 0.85, color: "#ffffff"
-        });
+        particles.push({ kind: "snow", x: Math.random() * fx.width, y: -10 - Math.random() * 40, vx: (Math.random() - 0.5) * 1.4, vy: 1.5 + Math.random() * 2.5, r: 1.6 + Math.random() * 3.2, a: 0.85, color: "#ffffff" });
       }
     }
-    function spawnShineDust(n = 2) {
+    function spawnShineDust(n = 1) {
       for (let i = 0; i < n; i++) {
-        particles.push({
-          kind: "glint", x: Math.random() * fx.width, y: Math.random() * fx.height,
-          vx: (Math.random() - 0.5) * 0.3, vy: -0.35 - Math.random() * 0.5,
-          r: 1.2 + Math.random() * 2.2, a: 0.9, color: "#fff0b8"
-        });
+        particles.push({ kind: "glint", x: Math.random() * fx.width, y: Math.random() * fx.height, vx: (Math.random() - 0.5) * 0.3, vy: -0.35 - Math.random() * 0.5, r: 1.2 + Math.random() * 2.2, a: 0.9, color: "#fff0b8" });
       }
     }
     (function loopFx() {
@@ -690,15 +680,14 @@
         if (p.kind === "spark") { p.vy += 0.12; p.a -= 0.016; }
         else if (p.kind === "glint") { p.a -= 0.022; }
         if (p.a <= 0 || p.y > fx.height + 20) { particles.splice(i, 1); continue; }
-        fctx.globalAlpha = p.a;
-        fctx.fillStyle = p.color;
+        fctx.globalAlpha = p.a; fctx.fillStyle = p.color;
         fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fctx.fill();
       }
       fctx.globalAlpha = 1;
       requestAnimationFrame(loopFx);
     })();
 
-    // Cake + Candle extinguish + Smoke
+    // Detailed Birthday Cake
     const cakeCanvas = document.getElementById("cakeCanvas");
     const cctx = cakeCanvas.getContext("2d");
     let cutProgress = 0, targetCut = 0, lit = true, smoke = 0;
@@ -707,50 +696,59 @@
       cutProgress += (targetCut - cutProgress) * 0.08;
       cctx.clearRect(0, 0, cakeCanvas.width, cakeCanvas.height);
 
-      cctx.fillStyle = "rgba(0,0,0,0.45)";
-      cctx.beginPath(); cctx.ellipse(170, 232, 136, 18, 0, 0, Math.PI * 2); cctx.fill();
-      const pg = cctx.createLinearGradient(40, 214, 300, 240);
-      pg.addColorStop(0, "#64748b"); pg.addColorStop(0.5, "#f8fafc"); pg.addColorStop(1, "#475569");
-      cctx.fillStyle = pg;
-      cctx.beginPath(); cctx.ellipse(170, 224, 128, 16, 0, 0, Math.PI * 2); cctx.fill();
+      // Gold cake stand
+      cctx.fillStyle = "rgba(0,0,0,0.5)";
+      cctx.beginPath(); cctx.ellipse(170, 240, 144, 18, 0, 0, Math.PI * 2); cctx.fill();
+      const standGrad = cctx.createLinearGradient(34, 218, 306, 244);
+      standGrad.addColorStop(0, "#7c5819"); standGrad.addColorStop(0.5, "#fff0b8"); standGrad.addColorStop(1, "#6b4712");
+      cctx.fillStyle = standGrad;
+      cctx.beginPath(); cctx.ellipse(170, 228, 136, 17, 0, 0, Math.PI * 2); cctx.fill();
 
-      const drawTier = (y, w, h, dark, light, shiftX = 0) => {
+      const drawTier = (y, w, h, c1, c2, ribbon, shiftX = 0) => {
         const x = 170 - w / 2 + shiftX;
         const g = cctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, dark); g.addColorStop(0.5, light); g.addColorStop(1, dark);
+        g.addColorStop(0, c1); g.addColorStop(0.35, c2); g.addColorStop(0.7, "#fbe7ef"); g.addColorStop(1, c1);
         cctx.fillStyle = g;
-        cctx.beginPath(); cctx.roundRect(x, y, w, h, [0, 0, 16, 16]); cctx.fill();
-        cctx.fillStyle = "#fff7ed";
-        for (let i = 0; i < 6; i++) {
-          const dx = x + 16 + i * ((w - 32) / 5);
-          cctx.beginPath(); cctx.roundRect(dx - 5, y - 3, 10, 12 + (i % 3) * 8, 5); cctx.fill();
+        cctx.beginPath(); cctx.roundRect(x, y, w, h, [0, 0, 18, 18]); cctx.fill();
+
+        // Gold ribbon band
+        cctx.fillStyle = "rgba(245, 201, 107, 0.85)";
+        cctx.fillRect(x + 2, y + h - 14, w - 4, 7);
+
+        // Cream drips
+        cctx.fillStyle = "#fff9f2";
+        for (let i = 0; i < 7; i++) {
+          const dx = x + 16 + i * ((w - 32) / 6);
+          cctx.beginPath(); cctx.roundRect(dx - 5, y - 3, 10, 12 + (i % 3) * 7, 5); cctx.fill();
         }
-        cctx.fillStyle = "#fffbf2";
+        // Top rim
+        cctx.fillStyle = ribbon;
         cctx.beginPath(); cctx.ellipse(170 + shiftX, y, w / 2, 11, 0, 0, Math.PI * 2); cctx.fill();
       };
 
-      drawTier(164, 216, 56, "#2b0d16", "#9f3a52", 0);
-      drawTier(112, 156, 54, "#3a1420", "#c25975", -cutProgress * 0.35);
+      drawTier(166, 224, 58, "#3a0e1d", "#b83b5e", "#ffe8f0", 0);
+      drawTier(112, 162, 56, "#4d152a", "#d45379", "#fff5f8", -cutProgress * 0.35);
 
       if (cutProgress > 0.5) {
         cctx.save();
-        cctx.translate(cutProgress, -cutProgress * 0.2);
-        drawTier(164, 48, 50, "#471926", "#d97a93", 74);
+        cctx.translate(cutProgress * 1.15, -cutProgress * 0.25);
+        drawTier(166, 52, 52, "#5e1a30", "#e57399", "#ffe8f0", 78);
         cctx.restore();
       }
 
-      for (const cx of [138, 170, 202]) {
-        cctx.fillStyle = "#fff6e5";
-        cctx.fillRect(cx - 3.5, 76, 7, 34);
+      for (const cx of [136, 170, 204]) {
+        const cg = cctx.createLinearGradient(cx - 4, 0, cx + 4, 0);
+        cg.addColorStop(0, "#d4af37"); cg.addColorStop(0.5, "#fffef7"); cg.addColorStop(1, "#b45309");
+        cctx.fillStyle = cg;
+        cctx.fillRect(cx - 4, 74, 8, 36);
         if (lit) {
-          const fg = cctx.createRadialGradient(cx, 66, 1, cx, 70, 12);
-          fg.addColorStop(0, "#fff"); fg.addColorStop(0.5, "#ffd166"); fg.addColorStop(1, "rgba(255,94,0,0)");
+          const fg = cctx.createRadialGradient(cx, 62, 1, cx, 66, 15);
+          fg.addColorStop(0, "#ffffff"); fg.addColorStop(0.45, "#ffd166"); fg.addColorStop(1, "rgba(255,68,0,0)");
           cctx.fillStyle = fg;
-          cctx.beginPath(); cctx.arc(cx, 68, 12, 0, Math.PI * 2); cctx.fill();
+          cctx.beginPath(); cctx.arc(cx, 65, 15, 0, Math.PI * 2); cctx.fill();
         } else if (smoke > 0.02) {
-          cctx.strokeStyle = `rgba(226,232,240,${smoke})`;
-          cctx.lineWidth = 2;
-          cctx.beginPath(); cctx.moveTo(cx, 74); cctx.quadraticCurveTo(cx + 8, 58, cx - 4, 42); cctx.stroke();
+          cctx.strokeStyle = `rgba(226,232,240,${smoke})`; cctx.lineWidth = 2.2;
+          cctx.beginPath(); cctx.moveTo(cx, 72); cctx.quadraticCurveTo(cx + 9, 54, cx - 5, 36); cctx.stroke();
         }
       }
       smoke *= 0.985;
@@ -780,15 +778,34 @@
       if (on) burstSparks(65);
     };
 
+    const statusEl = document.getElementById("eventStatus");
     document.getElementById("cutCakeBtn").onclick = () => {
-      targetCut = 32; lit = false; smoke = 0.85;
+      targetCut = 34; lit = false; smoke = 0.88;
       snowEnabled = true; syncSnowBtn();
-      burstSparks(170); spawnSnow(60);
-      document.getElementById("cakeStatus").textContent = "Candles blown & snow started.";
+      burstSparks(180); spawnSnow(60);
+      statusEl.textContent = "Cake sliced, candles blown & snow started.";
     };
     document.getElementById("relightBtn").onclick = () => {
       targetCut = 0; lit = true; smoke = 0;
-      document.getElementById("cakeStatus").textContent = "Candles relit.";
+      statusEl.textContent = "Candles relit.";
+    };
+    document.getElementById("openRingsBtn").onclick = () => {
+      document.getElementById("ringBox").classList.add("open");
+      burstSparks(160);
+      statusEl.textContent = "Rings unsealed with golden sparks.";
+    };
+    document.getElementById("resetRingsBtn").onclick = () => {
+      document.getElementById("ringBox").classList.remove("open");
+      statusEl.textContent = "";
+    };
+    document.getElementById("dropBallBtn").onclick = () => {
+      document.getElementById("nyOrbWrap").classList.add("dropped");
+      launchFireworkVolley();
+      statusEl.textContent = "Midnight ball dropped — Happy New Year!";
+    };
+    document.getElementById("fireworksBtn").onclick = () => {
+      launchFireworkVolley();
+      statusEl.textContent = "Fireworks launched!";
     };
 
     async function uploadFile(file, folder, index) {
@@ -880,13 +897,17 @@
           const res = await fetch(url, { cache: "no-store" });
           if (!res.ok) throw new Error();
           const d = await res.json();
-          const occ = occasionMeta[d.occasion] || occasionMeta.birthday;
-          const occReasons = reasonSets[d.occasion] || reasonSets.birthday;
-          const reasons = occReasons[d.rel] || occReasons.partner;
+          const occKey = occasionMeta[d.occasion] ? d.occasion : "birthday";
+          const occ = occasionMeta[occKey];
+          const reasons = (reasonSets[occKey] && reasonSets[occKey][d.rel]) || reasonSets.birthday.partner;
 
           document.getElementById("curtainTitle").textContent = occ.curtain;
           document.getElementById("gOccasionKicker").textContent = occ.kicker;
           document.getElementById("coupleStage").style.display = d.rel === "partner" ? "block" : "none";
+          document.getElementById("stageBirthday").classList.toggle("active", occKey === "birthday");
+          document.getElementById("stageAnniversary").classList.toggle("active", occKey === "anniversary");
+          document.getElementById("stageNewYear").classList.toggle("active", occKey === "newyear");
+
           document.getElementById("gHero").src = d.hero || "";
           document.getElementById("gTitle").textContent = occ.greeting(d.name || "");
           document.getElementById("gDate").textContent = d.date || "";
@@ -896,10 +917,7 @@
           if (target && !Number.isNaN(target.getTime())) {
             const tickCd = () => {
               const diff = target.getTime() - Date.now();
-              if (diff <= 0) {
-                cdEl.textContent = `It's time — ${occ.done}`;
-                return;
-              }
+              if (diff <= 0) { cdEl.textContent = occ.done; return; }
               const days = Math.floor(diff / 86400000);
               const hrs = Math.floor((diff % 86400000) / 3600000);
               const mins = Math.floor((diff % 3600000) / 60000);
