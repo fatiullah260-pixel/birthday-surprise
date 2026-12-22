@@ -3,122 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Royal Birthday Gift Studio</title>
+  <title>Special For You</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050509;
+      --bg: #07060d;
       --gold: #f5c96b;
-      --gold-soft: rgba(245, 201, 107, 0.32);
-      --glass: rgba(255, 255, 255, 0.06);
+      --violet: #a78bfa;
+      --rose: #f472b6;
+      --card: rgba(24, 19, 36, 0.78);
       --border: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
-      --muted: #b8c2d6;
+      --muted: #b7bdd2;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       min-height: 100%;
-      background: radial-gradient(circle at 50% 12%, #23132b, var(--bg) 72%);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(167, 139, 250, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(244, 114, 182, 0.1), transparent 40%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
-      transition: background 0.6s ease;
     }
-    body.lights-off {
-      background: #020204;
-    }
-    body.lights-off .chapter,
-    body.lights-off .media-card {
-      opacity: 0.55;
-      transition: opacity 0.45s ease;
-    }
-    body.lights-off .stage-hero {
-      filter: drop-shadow(0 0 28px rgba(245, 201, 107, 0.22));
-    }
-    body.shining .avatar,
-    body.shining .chapter,
-    body.shining .media-card,
-    body.shining .btn {
-      box-shadow: 0 0 26px rgba(245, 201, 107, 0.42), 0 0 60px rgba(255, 241, 194, 0.14);
-    }
-    body.shining h1,
-    body.shining h2,
-    body.shining h3 {
-      filter: drop-shadow(0 0 14px rgba(245, 201, 107, 0.55));
-    }
-
     #fxCanvas {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 60;
+      z-index: 50;
     }
+
+    /* Real animated light sweep shining */
+    @keyframes sweepShine {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(260%) skewX(-22deg); }
+    }
+    .shine-target {
+      position: relative;
+      overflow: hidden;
+    }
+    body.shining .shine-target::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.24),
+        rgba(245, 201, 107, 0.35),
+        transparent
+      );
+      animation: sweepShine 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    body.shining .title-grad {
+      text-shadow: 0 0 22px rgba(245, 201, 107, 0.45), 0 0 42px rgba(167, 139, 250, 0.35);
+    }
+
     .btn {
       border: 0;
       border-radius: 999px;
       padding: 12px 22px;
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       cursor: pointer;
-      color: #0b0c10;
-      background: linear-gradient(135deg, #fff3c4, var(--gold), #d99430);
-      box-shadow: 0 10px 28px rgba(245, 201, 107, 0.24);
+      color: #0b0b12;
+      background: linear-gradient(135deg, #fff2c6, var(--gold), #e09f3e);
     }
     .btn-ghost {
-      background: rgba(255,255,255,0.08);
-      color: var(--gold);
-      border: 1px solid var(--gold-soft);
-      box-shadow: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
-    .btn-sm {
-      padding: 6px 14px;
-      font-size: 0.82rem;
-    }
+    .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
 
     /* Builder */
     #builder {
-      max-width: 720px;
+      max-width: 700px;
       margin: 0 auto;
-      padding: 24px 16px 100px;
+      padding: 24px 16px 90px;
+      display: none;
       position: relative;
       z-index: 20;
-      display: none;
     }
-    .card {
-      background: var(--glass);
+    .panel {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 24px;
       padding: 20px;
-      backdrop-filter: blur(16px);
-    }
-    .eyebrow {
-      font-size: 0.74rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-    h1, h2, h3 {
-      margin: 0 0 10px;
-      background: linear-gradient(135deg, #fff8dc, var(--gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      backdrop-filter: blur(14px);
     }
     .field { margin-bottom: 14px; }
-    .field-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .field-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     label { font-size: 0.88rem; color: var(--muted); }
     input, select, textarea {
       width: 100%;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: rgba(255,255,255,0.08);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       padding: 12px 14px;
       font-size: 1rem;
@@ -129,172 +114,148 @@
       background: rgba(255,255,255,0.06);
       color: var(--muted);
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.8rem;
+      padding: 4px 11px;
+      font-size: 0.78rem;
       cursor: pointer;
     }
-    .toggle-btn.active {
-      background: rgba(245,201,107,0.2);
-      color: var(--gold);
-      border-color: var(--gold);
-      font-weight: 700;
-    }
-    .picked-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .toggle-btn.active { background: rgba(245,201,107,0.2); color: var(--gold); border-color: var(--gold); font-weight: 700; }
+    .picked-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .picked-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255,255,255,0.09);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.09); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.8rem; color: var(--muted);
     }
-    .picked-chip button {
-      border: 0;
-      background: transparent;
-      color: #fb7185;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0 2px;
-    }
+    .picked-chip button { border: 0; background: none; color: #fb7185; font-weight: 700; cursor: pointer; }
     .share-box {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(245,201,107,0.12);
-      border: 1px solid var(--gold-soft);
-      word-break: break-all;
-      display: none;
+      margin-top: 16px; padding: 14px; border-radius: 16px;
+      background: rgba(245,201,107,0.12); border: 1px solid rgba(245,201,107,0.35);
+      word-break: break-all; display: none;
     }
 
     /* Curtains */
     #curtain {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: #090307;
-      overflow: hidden;
+      position: fixed; inset: 0; z-index: 80; display: none;
+      align-items: center; justify-content: center; background: #090307; overflow: hidden;
     }
     #curtain.active { display: flex; }
-    .panel {
-      position: absolute;
-      top: 0; bottom: 0; width: 52%;
-      background: repeating-linear-gradient(90deg, #5d0a1d 0, #9d1635 18px, #3a0410 36px);
-      box-shadow: inset 0 0 90px rgba(0,0,0,0.85);
-      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    .panel-c {
+      position: absolute; top: 0; bottom: 0; width: 52%;
+      background: repeating-linear-gradient(90deg, #5b0b1e 0, #9a1635 18px, #3b0512 36px);
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .panel.l { left: 0; }
-    .panel.r { right: 0; }
-    #curtain.open .panel.l { transform: translateX(-105%); }
-    #curtain.open .panel.r { transform: translateX(105%); }
-    #curtain.open { opacity: 0; pointer-events: none; transition: opacity 0.6s ease 0.55s; }
+    .panel-c.l { left: 0; }
+    .panel-c.r { right: 0; }
+    #curtain.open .panel-c.l { transform: translateX(-105%); }
+    #curtain.open .panel-c.r { transform: translateX(105%); }
+    #curtain.open { opacity: 0; pointer-events: none; transition: opacity 0.55s ease 0.5s; }
     .curtain-box {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 28px 22px;
-      border-radius: 26px;
-      background: rgba(9, 10, 16, 0.84);
-      border: 1px solid var(--gold-soft);
-      backdrop-filter: blur(14px);
+      position: relative; z-index: 2; text-align: center;
+      padding: 28px 24px; border-radius: 24px;
+      background: rgba(11, 10, 18, 0.85); border: 1px solid var(--border);
     }
 
-    /* Receiver */
+    /* Receiver View */
     #giftView {
       display: none;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 14px 110px;
       position: relative;
       z-index: 15;
-      max-width: 740px;
-      margin: 0 auto;
-      padding: 22px 16px 110px;
     }
     #giftView.active { display: block; }
-    .top-controls {
+    .top-bar {
       display: flex;
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
-    .stage-hero {
-      min-height: 82vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .hero-box {
       text-align: center;
-      padding: 18px 10px;
+      padding: 28px 18px;
+      border-radius: 26px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 8px;
+    }
+    .title-grad {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      background: linear-gradient(135deg, #ffffff, var(--rose), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .avatar {
-      width: 170px;
-      height: 170px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid var(--gold);
-      box-shadow: 0 0 42px rgba(245,201,107,0.3);
-      margin: 14px 0 18px;
-      background: #141622;
+      width: 148px; height: 148px; border-radius: 50%; object-fit: cover;
+      border: 2px solid rgba(245,201,107,0.65); margin: 12px auto 14px; display: block;
     }
     #cakeCanvas {
-      width: min(370px, 94vw);
-      height: 285px;
-      display: block;
-      margin: 8px auto 12px;
-      cursor: pointer;
+      width: min(340px, 92vw); height: 260px; display: block; margin: 6px auto 10px;
     }
-    .action-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .chapter {
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
-      margin-bottom: 16px;
-      backdrop-filter: blur(14px);
-    }
-    .traits {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .trait {
-      background: rgba(245,201,107,0.08);
-      border: 1px solid var(--gold-soft);
-      border-radius: 18px;
-      padding: 14px;
-      text-align: center;
-    }
-    .trait b { display: block; color: var(--gold); margin-bottom: 6px; font-size: 0.98rem; }
-    .trait span { color: var(--muted); font-size: 0.86rem; }
-    .media-card {
-      background: var(--glass);
+
+    /* Tap-to-reveal reason cards */
+    .reason-card {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 28px 20px;
+      margin-bottom: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+    .reason-card:hover { transform: translateY(-2px); border-color: rgba(245,201,107,0.45); }
+    .reason-emoji { font-size: 1.9rem; margin-bottom: 10px; }
+    .reason-num { font-size: 0.76rem; letter-spacing: 0.24em; color: var(--muted); text-transform: uppercase; }
+    .reason-cta { color: var(--rose); font-size: 0.96rem; margin-top: 6px; }
+    .reason-body { display: none; margin-top: 8px; }
+    .reason-card.revealed .reason-front { display: none; }
+    .reason-card.revealed .reason-body { display: block; }
+    .reason-title { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+    .reason-desc { color: var(--muted); line-height: 1.55; margin: 0; }
+
+    /* Journey chapters */
+    .journey-head { text-align: center; margin: 28px 0 16px; }
+    .journey-head h2 {
+      margin: 4px 0 6px;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+    .journey-head em {
+      font-style: italic;
+      background: linear-gradient(90deg, var(--rose), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .chapter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .chapter-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .chapter-pill {
+      font-size: 0.78rem; padding: 4px 12px; border-radius: 999px;
+      background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35);
+    }
+    .chapter-title { margin: 0 0 8px; font-size: 1.35rem; font-weight: 700; }
+    .chapter-text { margin: 0; color: var(--muted); line-height: 1.6; }
+
+    .media-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 12px; margin-bottom: 14px;
     }
     .media-card img, .media-card video {
-      width: 100%;
-      max-height: 460px;
-      object-fit: cover;
-      border-radius: 16px;
-      display: block;
-      background: #000;
+      width: 100%; max-height: 440px; object-fit: cover; border-radius: 16px; display: block; background: #000;
     }
   </style>
 </head>
@@ -303,174 +264,154 @@
 
   <!-- BUILDER -->
   <main id="builder">
-    <div class="card">
-      <div class="eyebrow">Gift Builder</div>
-      <h1>Apna Birthday Gift Banayein</h1>
-      <p style="color:var(--muted);margin:0 0 18px;">
-        Relation chunein, jo sections chahiye unke liye Yes ya No rakhein, aur jitni marzi photos/videos jama karein.
-      </p>
+    <div class="panel">
+      <div class="kicker">Special For You</div>
+      <h1 class="title-grad" style="font-size:1.7rem;">Create Gift Link</h1>
       <form id="buildForm">
         <div class="field">
-          <label for="relType">Relation (Kis ke liye bana rahe hain?)</label>
+          <label for="relType">Relation</label>
           <select id="relType">
-            <option value="partner">Partner / Girlfriend / Boyfriend</option>
+            <option value="partner">Partner</option>
             <option value="sister">Sister</option>
             <option value="brother">Brother</option>
-            <option value="friend">Best Friend</option>
-            <option value="teacher">Teacher / Mentor</option>
+            <option value="friend">Friend</option>
+            <option value="teacher">Teacher</option>
           </select>
         </div>
-
         <div class="field">
-          <label for="personName">Unka Naam</label>
-          <input id="personName" required placeholder="e.g. Asad" />
+          <label for="personName">Name</label>
+          <input id="personName" required placeholder="Name" />
         </div>
-
         <div class="field">
-          <label for="bDate">Birthday Date</label>
+          <label for="bDate">Date</label>
           <input id="bDate" type="date" required />
         </div>
-
         <div class="field">
-          <label for="heroPhoto">Main Portrait Photo</label>
+          <label for="heroPhoto">Portrait Photo</label>
           <input id="heroPhoto" type="file" accept="image/*" required />
         </div>
 
-        <!-- Past -->
         <div class="field">
           <div class="field-head">
-            <label for="pastText">Past (Tab hum aise thay)</label>
+            <label for="pastText">Chapter I (Past)</label>
             <div class="toggle-group" data-target="pastWrap">
               <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
               <button type="button" class="toggle-btn" data-val="no">No</button>
             </div>
           </div>
-          <div id="pastWrap">
-            <textarea id="pastText" rows="2" placeholder="Yahan past ki baat likhein..."></textarea>
-          </div>
+          <div id="pastWrap"><textarea id="pastText" rows="2"></textarea></div>
         </div>
 
-        <!-- Present -->
         <div class="field">
           <div class="field-head">
-            <label for="nowText">Present (Ab aisa hai)</label>
+            <label for="nowText">Chapter II (Present)</label>
             <div class="toggle-group" data-target="nowWrap">
               <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
               <button type="button" class="toggle-btn" data-val="no">No</button>
             </div>
           </div>
-          <div id="nowWrap">
-            <textarea id="nowText" rows="2" placeholder="Yahan present ki baat likhein..."></textarea>
-          </div>
+          <div id="nowWrap"><textarea id="nowText" rows="2"></textarea></div>
         </div>
 
-        <!-- Future -->
         <div class="field">
           <div class="field-head">
-            <label for="futureText">Future (InshaAllah aisa hoga)</label>
+            <label for="futureText">Chapter III (Future)</label>
             <div class="toggle-group" data-target="futureWrap">
               <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
               <button type="button" class="toggle-btn" data-val="no">No</button>
             </div>
           </div>
-          <div id="futureWrap">
-            <textarea id="futureText" rows="2" placeholder="Yahan future ki dua/baat likhein..."></textarea>
-          </div>
+          <div id="futureWrap"><textarea id="futureText" rows="2"></textarea></div>
         </div>
 
-        <!-- Ending Story (Optional) -->
         <div class="field">
           <div class="field-head">
-            <label for="endingText">Ending Story (Optional)</label>
+            <label for="endingText">Ending Note (Optional)</label>
             <div class="toggle-group" data-target="endingWrap">
               <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
               <button type="button" class="toggle-btn" data-val="no">No</button>
             </div>
           </div>
-          <div id="endingWrap">
-            <textarea id="endingText" rows="2" placeholder="Aakhri dilchasp baat ya dua..."></textarea>
-          </div>
+          <div id="endingWrap"><textarea id="endingText" rows="2"></textarea></div>
         </div>
 
-        <!-- Multi Photos / Videos (cumulative, no overwrite) -->
         <div class="field">
           <div class="field-head">
-            <label for="storyPicker">Photos / Videos (multiple accumulate)</label>
+            <label for="storyPicker">Photos / Videos</label>
             <button type="button" class="btn btn-ghost btn-sm" id="addMoreMediaBtn">+ Add More</button>
           </div>
           <input id="storyPicker" type="file" accept="image/*,video/*" multiple />
           <div class="picked-list" id="pickedList"></div>
         </div>
 
-        <button class="btn" style="width:100%" id="createBtn" type="submit">Generate Shareable Gift Link</button>
+        <button class="btn" style="width:100%" id="createBtn" type="submit">Generate Link</button>
       </form>
       <div class="share-box" id="shareBox"></div>
     </div>
   </main>
 
-  <!-- CURTAINS -->
+  <!-- CURTAIN -->
   <section id="curtain">
-    <div class="panel l"></div>
-    <div class="panel r"></div>
+    <div class="panel-c l"></div>
+    <div class="panel-c r"></div>
     <div class="curtain-box">
-      <div class="eyebrow">Someone Special For You</div>
-      <h2>Ek Chhota Sa Surprise</h2>
-      <p style="color:var(--muted);margin:0 0 18px;">Parday hatane ke liye tap karein</p>
-      <button class="btn" id="openCurtainBtn" type="button">Open Curtain</button>
+      <div class="kicker">Special For You</div>
+      <h2 class="title-grad" style="margin:0 0 14px;">Happy Birthday</h2>
+      <button class="btn" id="openCurtainBtn" type="button">Enter</button>
     </div>
   </section>
 
   <!-- RECEIVER VIEW -->
   <section id="giftView">
-    <div class="top-controls">
-      <button type="button" class="btn btn-ghost btn-sm" id="lightsBtn">Lights: ON</button>
-      <button type="button" class="btn btn-ghost btn-sm" id="shineBtn">Shining: OFF</button>
+    <div class="top-bar">
+      <button type="button" class="btn btn-ghost btn-sm" id="snowToggleBtn">Snow: OFF</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="shineToggleBtn">Shining: ON</button>
     </div>
 
-    <div class="stage-hero">
-      <div class="eyebrow" id="gIntro">Someone Special For You</div>
-      <img class="avatar" id="gHero" alt="Birthday" />
-      <h1 id="gTitle">Happy Birthday</h1>
-      <p style="color:var(--muted);margin:0 0 12px;" id="gDate"></p>
+    <div class="hero-box shine-target">
+      <div class="kicker">Special For You</div>
+      <img class="avatar" id="gHero" alt="" />
+      <h1 class="title-grad" id="gTitle">Happy Birthday</h1>
+      <div style="color:var(--muted);font-size:0.9rem;margin-bottom:10px;" id="gDate"></div>
 
-      <canvas id="cakeCanvas" width="370" height="285"></canvas>
-      <div class="action-row">
-        <button class="btn" id="cutCakeBtn" type="button">Cut Cake & Blow Candles</button>
-        <button class="btn btn-ghost" id="relightBtn" type="button">Relight Candles</button>
+      <canvas id="cakeCanvas" width="340" height="260"></canvas>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn" id="cutCakeBtn">Cut Cake</button>
+        <button type="button" class="btn btn-ghost" id="relightBtn">Relight</button>
       </div>
-      <p style="color:var(--gold);min-height:22px;margin:10px 0 0;" id="cakeNote"></p>
+      <div style="color:var(--gold);font-size:0.88rem;min-height:20px;margin-top:8px;" id="cakeStatus"></div>
     </div>
 
-    <div class="chapter" id="gPastBox">
-      <div class="eyebrow">Past</div>
-      <h3>Tab hum aise thay</h3>
-      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gPast"></p>
+    <div id="gReasons"></div>
+
+    <div class="journey-head">
+      <div class="kicker">Our Journey</div>
+      <h2>Moments Worth<br><em>Remembering</em></h2>
     </div>
 
-    <div class="chapter" id="gNowBox">
-      <div class="eyebrow">Present</div>
-      <h3>Ab aisa hai</h3>
-      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gNow"></p>
+    <div class="chapter-card shine-target" id="gPastBox">
+      <div class="chapter-top"><span>✨</span><span class="chapter-pill">Chapter I</span></div>
+      <h3 class="chapter-title">The Beginning</h3>
+      <p class="chapter-text" id="gPast"></p>
     </div>
 
-    <div class="chapter" id="gFutureBox">
-      <div class="eyebrow">Future</div>
-      <h3>Future mein InshaAllah aisa hoga</h3>
-      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gFuture"></p>
+    <div class="chapter-card shine-target" id="gNowBox">
+      <div class="chapter-top"><span>🌙</span><span class="chapter-pill">Chapter II</span></div>
+      <h3 class="chapter-title">Right Now</h3>
+      <p class="chapter-text" id="gNow"></p>
     </div>
 
-    <div class="chapter">
-      <div class="eyebrow">Relation Highlights</div>
-      <h3>What Makes You Unforgettable</h3>
-      <div class="traits" id="gTraits"></div>
+    <div class="chapter-card shine-target" id="gFutureBox">
+      <div class="chapter-top"><span>✦</span><span class="chapter-pill">Chapter III</span></div>
+      <h3 class="chapter-title">Ahead</h3>
+      <p class="chapter-text" id="gFuture"></p>
     </div>
 
     <div id="gMedia"></div>
 
-    <div class="chapter" id="gEndingBox">
-      <div class="eyebrow">Finale Note</div>
-      <h3>Ending Story</h3>
-      <p style="color:var(--muted);line-height:1.65;margin:0;" id="gEnding"></p>
+    <div class="chapter-card shine-target" id="gEndingBox">
+      <div class="chapter-top"><span>❖</span><span class="chapter-pill">Finale</span></div>
+      <p class="chapter-text" id="gEnding"></p>
     </div>
   </section>
 
@@ -480,113 +421,82 @@
     const BUCKET = "memories";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const relPresets = {
-      partner: {
-        intro: "Someone Special For You • My Heart",
-        traits: [
-          ["Your Kindness", "Soft, genuine, and always there."],
-          ["Your Radiant Energy", "Lighting up every room you enter."],
-          ["Your Laugh", "The favorite sound in my world."],
-          ["Your Mind", "Deep, sharp, and inspiring."],
-          ["Your Presence", "Peaceful, grounding, unforgettable."]
-        ]
-      },
-      sister: {
-        intro: "Someone Special For You • My Sister",
-        traits: [
-          ["Your Kindness", "Always caring without expecting anything."],
-          ["Your Radiant Energy", "Bringing warmth to our home."],
-          ["Your Laugh", "Turning heavy days bright."],
-          ["Your Mind", "Smart, brave, and true."],
-          ["Your Presence", "A blessing in every season."]
-        ]
-      },
-      brother: {
-        intro: "Someone Special For You • My Brother",
-        traits: [
-          ["Your Kindness", "Quietly backing everyone up."],
-          ["Your Radiant Energy", "Strong, real, and steady."],
-          ["Your Laugh", "Instant stress relief."],
-          ["Your Mind", "Sharp, loyal, and dependable."],
-          ["Your Presence", "Strength whenever needed."]
-        ]
-      },
-      friend: {
-        intro: "Someone Special For You • Best Friend",
-        traits: [
-          ["Your Kindness", "Real support through highs and lows."],
-          ["Your Radiant Energy", "Unmatched vibe."],
-          ["Your Laugh", "Memories that never fade."],
-          ["Your Mind", "Honest and wise."],
-          ["Your Presence", "Rare in every way."]
-        ]
-      },
-      teacher: {
-        intro: "Someone Special For You • Respected Mentor",
-        traits: [
-          ["Your Kindness", "Patience that shaped our growth."],
-          ["Your Radiant Energy", "Inspiring curiosity daily."],
-          ["Your Laugh", "Warmth beyond textbooks."],
-          ["Your Mind", "Clarity and depth."],
-          ["Your Presence", "A lasting legacy."]
-        ]
-      }
+    const reasonSets = {
+      partner: [
+        ["✨", "REASON 01", "Your Kindness", "Soft, genuine, and always there."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Lighting up every room you enter."],
+        ["😂", "REASON 03", "Your Laugh", "Honestly, it's my favorite sound."],
+        ["🌌", "REASON 04", "Your Mind", "Sharp, thoughtful, unforgettable."],
+        ["🕯️", "REASON 05", "Your Presence", "Calm, grounding, rare."]
+      ],
+      sister: [
+        ["✨", "REASON 01", "Your Kindness", "Always caring first."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Warmth in every moment."],
+        ["😂", "REASON 03", "Your Laugh", "Instant brightness."],
+        ["🌌", "REASON 04", "Your Mind", "Smart and fearless."],
+        ["🕯️", "REASON 05", "Your Presence", "Home feels complete."]
+      ],
+      brother: [
+        ["✨", "REASON 01", "Your Kindness", "Quietly solid support."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Steady and real."],
+        ["😂", "REASON 03", "Your Laugh", "Best stress relief."],
+        ["🌌", "REASON 04", "Your Mind", "Sharp and loyal."],
+        ["🕯️", "REASON 05", "Your Presence", "Strength whenever needed."]
+      ],
+      friend: [
+        ["✨", "REASON 01", "Your Kindness", "Real through every season."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Unmatched vibe."],
+        ["😂", "REASON 03", "Your Laugh", "Timeless memories."],
+        ["🌌", "REASON 04", "Your Mind", "Honest and clear."],
+        ["🕯️", "REASON 05", "Your Presence", "Rare in every way."]
+      ],
+      teacher: [
+        ["✨", "REASON 01", "Your Kindness", "Patience that shaped us."],
+        ["💬", "REASON 02", "Your Radiant Energy", "Inspiring growth daily."],
+        ["😂", "REASON 03", "Your Laugh", "Warmth beyond words."],
+        ["🌌", "REASON 04", "Your Mind", "Clarity and depth."],
+        ["🕯️", "REASON 05", "Your Presence", "Lasting impact."]
+      ]
     };
 
-    // FX Canvas (Sparks + Snow + Optional Shining Dust)
+    // FX Canvas: Sparks + Controllable Snow
     const fx = document.getElementById("fxCanvas");
     const fctx = fx.getContext("2d");
     const particles = [];
-    let snowActive = false;
-    let shineActive = false;
+    let snowEnabled = false;
 
     function resizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
     addEventListener("resize", resizeFx); resizeFx();
 
-    function burstSparks(count = 180) {
-      const cols = ["#fff7d6", "#f5c96b", "#ff9f1c", "#c084fc", "#38bdf8"];
+    function burstSparks(count = 160) {
+      const cols = ["#fff7d6", "#f5c96b", "#c084fc", "#f472b6", "#38bdf8"];
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 2.2 + Math.random() * 8.5;
+        const spd = 2 + Math.random() * 8;
         particles.push({
-          kind: "spark",
-          x: fx.width / 2, y: fx.height * 0.48,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.6,
-          r: 1.5 + Math.random() * 3.2, a: 1,
-          color: cols[Math.floor(Math.random() * cols.length)]
+          kind: "spark", x: fx.width / 2, y: fx.height * 0.45,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
+          r: 1.5 + Math.random() * 3, a: 1, color: cols[Math.floor(Math.random() * cols.length)]
         });
       }
     }
-    function addSnowFlakes(count = 14) {
-      for (let i = 0; i < count; i++) {
+    function spawnSnow(n = 8) {
+      for (let i = 0; i < n; i++) {
         particles.push({
-          kind: "snow",
-          x: Math.random() * fx.width, y: -12 - Math.random() * 60,
-          vx: (Math.random() - 0.5) * 1.6, vy: 1.6 + Math.random() * 2.8,
-          r: 1.8 + Math.random() * 3.8, a: 0.92, color: "#ffffff"
-        });
-      }
-    }
-    function addShineDust(count = 2) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          kind: "shine",
-          x: Math.random() * fx.width, y: Math.random() * fx.height,
-          vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.6,
-          r: 1.2 + Math.random() * 2.2, a: 0.85, color: "#fff3c4"
+          kind: "snow", x: Math.random() * fx.width, y: -10 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 1.4, vy: 1.5 + Math.random() * 2.5,
+          r: 1.6 + Math.random() * 3.2, a: 0.85, color: "#ffffff"
         });
       }
     }
     (function loopFx() {
       fctx.clearRect(0, 0, fx.width, fx.height);
-      if (snowActive && Math.random() < 0.7) addSnowFlakes(3);
-      if (shineActive && Math.random() < 0.55) addShineDust(2);
+      if (snowEnabled && Math.random() < 0.65) spawnSnow(2);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx; p.y += p.vy;
-        if (p.kind === "spark") { p.vy += 0.12; p.a -= 0.015; }
-        else if (p.kind === "shine") { p.a -= 0.02; }
-        if (p.a <= 0 || p.y > fx.height + 25) { particles.splice(i, 1); continue; }
+        if (p.kind === "spark") { p.vy += 0.12; p.a -= 0.016; }
+        if (p.a <= 0 || p.y > fx.height + 20) { particles.splice(i, 1); continue; }
         fctx.globalAlpha = p.a;
         fctx.fillStyle = p.color;
         fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fctx.fill();
@@ -595,111 +505,92 @@
       requestAnimationFrame(loopFx);
     })();
 
-    // Realistic Cake + Candles extinguish + Smoke
+    // Cake + Candle extinguish + Smoke
     const cakeCanvas = document.getElementById("cakeCanvas");
     const cctx = cakeCanvas.getContext("2d");
-    let cutProgress = 0, targetCut = 0, lit = true, smokeAlpha = 0;
+    let cutProgress = 0, targetCut = 0, lit = true, smoke = 0;
 
     function drawCake() {
       cutProgress += (targetCut - cutProgress) * 0.08;
       cctx.clearRect(0, 0, cakeCanvas.width, cakeCanvas.height);
 
       cctx.fillStyle = "rgba(0,0,0,0.45)";
-      cctx.beginPath(); cctx.ellipse(185, 254, 150, 22, 0, 0, Math.PI * 2); cctx.fill();
-      const pg = cctx.createLinearGradient(45, 234, 325, 262);
-      pg.addColorStop(0, "#7c8599"); pg.addColorStop(0.5, "#f8fafc"); pg.addColorStop(1, "#64748b");
+      cctx.beginPath(); cctx.ellipse(170, 232, 136, 18, 0, 0, Math.PI * 2); cctx.fill();
+      const pg = cctx.createLinearGradient(40, 214, 300, 240);
+      pg.addColorStop(0, "#64748b"); pg.addColorStop(0.5, "#f8fafc"); pg.addColorStop(1, "#475569");
       cctx.fillStyle = pg;
-      cctx.beginPath(); cctx.ellipse(185, 246, 140, 18, 0, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.ellipse(170, 224, 128, 16, 0, 0, Math.PI * 2); cctx.fill();
 
       const drawTier = (y, w, h, dark, light, shiftX = 0) => {
-        const x = 185 - w / 2 + shiftX;
+        const x = 170 - w / 2 + shiftX;
         const g = cctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, dark); g.addColorStop(0.45, light); g.addColorStop(1, dark);
+        g.addColorStop(0, dark); g.addColorStop(0.5, light); g.addColorStop(1, dark);
         cctx.fillStyle = g;
-        cctx.beginPath(); cctx.roundRect(x, y, w, h, [0, 0, 18, 18]); cctx.fill();
-
+        cctx.beginPath(); cctx.roundRect(x, y, w, h, [0, 0, 16, 16]); cctx.fill();
         cctx.fillStyle = "#fff7ed";
-        for (let i = 0; i < 7; i++) {
-          const dx = x + 16 + i * ((w - 32) / 6);
-          const dh = 12 + (i % 3) * 9;
-          cctx.beginPath(); cctx.roundRect(dx - 6, y - 4, 12, dh, 6); cctx.fill();
+        for (let i = 0; i < 6; i++) {
+          const dx = x + 16 + i * ((w - 32) / 5);
+          cctx.beginPath(); cctx.roundRect(dx - 5, y - 3, 10, 12 + (i % 3) * 8, 5); cctx.fill();
         }
         cctx.fillStyle = "#fffbf2";
-        cctx.beginPath(); cctx.ellipse(185 + shiftX, y, w / 2, 13, 0, 0, Math.PI * 2); cctx.fill();
+        cctx.beginPath(); cctx.ellipse(170 + shiftX, y, w / 2, 11, 0, 0, Math.PI * 2); cctx.fill();
       };
 
-      drawTier(182, 236, 62, "#2b0d16", "#9f3a52", 0);
-      drawTier(124, 170, 60, "#3a1420", "#c25975", -cutProgress * 0.35);
+      drawTier(164, 216, 56, "#2b0d16", "#9f3a52", 0);
+      drawTier(112, 156, 54, "#3a1420", "#c25975", -cutProgress * 0.35);
 
       if (cutProgress > 0.5) {
         cctx.save();
-        cctx.translate(cutProgress, -cutProgress * 0.22);
-        drawTier(182, 54, 56, "#471926", "#d97a93", 82);
+        cctx.translate(cutProgress, -cutProgress * 0.2);
+        drawTier(164, 48, 50, "#471926", "#d97a93", 74);
         cctx.restore();
       }
 
-      for (const cx of [150, 185, 220]) {
+      for (const cx of [138, 170, 202]) {
         cctx.fillStyle = "#fff6e5";
-        cctx.fillRect(cx - 4, 86, 8, 36);
+        cctx.fillRect(cx - 3.5, 76, 7, 34);
         if (lit) {
-          const fg = cctx.createRadialGradient(cx, 74, 1, cx, 78, 14);
-          fg.addColorStop(0, "#ffffff"); fg.addColorStop(0.45, "#ffd166"); fg.addColorStop(1, "rgba(255,94,0,0)");
+          const fg = cctx.createRadialGradient(cx, 66, 1, cx, 70, 12);
+          fg.addColorStop(0, "#fff"); fg.addColorStop(0.5, "#ffd166"); fg.addColorStop(1, "rgba(255,94,0,0)");
           cctx.fillStyle = fg;
-          cctx.beginPath(); cctx.arc(cx, 76, 14, 0, Math.PI * 2); cctx.fill();
-        } else if (smokeAlpha > 0.02) {
-          cctx.strokeStyle = `rgba(226,232,240,${smokeAlpha})`;
+          cctx.beginPath(); cctx.arc(cx, 68, 12, 0, Math.PI * 2); cctx.fill();
+        } else if (smoke > 0.02) {
+          cctx.strokeStyle = `rgba(226,232,240,${smoke})`;
           cctx.lineWidth = 2;
-          cctx.beginPath();
-          cctx.moveTo(cx, 84);
-          cctx.quadraticCurveTo(cx + 8, 68, cx - 4, 50);
-          cctx.stroke();
+          cctx.beginPath(); cctx.moveTo(cx, 74); cctx.quadraticCurveTo(cx + 8, 58, cx - 4, 42); cctx.stroke();
         }
       }
-      smokeAlpha *= 0.985;
+      smoke *= 0.985;
       requestAnimationFrame(drawCake);
     }
     drawCake();
 
+    const snowBtn = document.getElementById("snowToggleBtn");
+    const shineBtn = document.getElementById("shineToggleBtn");
+    document.body.classList.add("shining");
+
+    function syncSnowBtn() { snowBtn.textContent = `Snow: ${snowEnabled ? "ON" : "OFF"}`; }
+    snowBtn.onclick = () => { snowEnabled = !snowEnabled; syncSnowBtn(); };
+    shineBtn.onclick = () => {
+      const on = document.body.classList.toggle("shining");
+      shineBtn.textContent = `Shining: ${on ? "ON" : "OFF"}`;
+    };
+
     document.getElementById("cutCakeBtn").onclick = () => {
-      targetCut = 34;
-      lit = false;
-      smokeAlpha = 0.85;
-      snowActive = true;
-      burstSparks(190);
-      addSnowFlakes(90);
-      document.getElementById("cakeNote").textContent = "Candles blown, cake cut, sparks & snowfall active!";
+      targetCut = 32; lit = false; smoke = 0.85;
+      snowEnabled = true; syncSnowBtn();
+      burstSparks(170); spawnSnow(60);
+      document.getElementById("cakeStatus").textContent = "Candles blown & snow started.";
     };
     document.getElementById("relightBtn").onclick = () => {
-      targetCut = 0;
-      lit = true;
-      smokeAlpha = 0;
-      document.getElementById("cakeNote").textContent = "Candles relit.";
-    };
-
-    // Optional Lights & Shining toggles
-    const lightsBtn = document.getElementById("lightsBtn");
-    const shineBtn = document.getElementById("shineBtn");
-    let lightsOn = true;
-
-    lightsBtn.onclick = () => {
-      lightsOn = !lightsOn;
-      document.body.classList.toggle("lights-off", !lightsOn);
-      lightsBtn.textContent = `Lights: ${lightsOn ? "ON" : "OFF"}`;
-    };
-    shineBtn.onclick = () => {
-      shineActive = !shineActive;
-      document.body.classList.toggle("shining", shineActive);
-      shineBtn.textContent = `Shining: ${shineActive ? "ON" : "OFF"}`;
-      if (shineActive) burstSparks(65);
+      targetCut = 0; lit = true; smoke = 0;
+      document.getElementById("cakeStatus").textContent = "Candles relit.";
     };
 
     async function uploadFile(file, folder, index) {
       const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").toLowerCase();
       const path = `gifts/${folder}/${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await db.storage.from(BUCKET).upload(path, file, {
-        contentType: file.type || "application/octet-stream",
-        upsert: false
-      });
+      const { error } = await db.storage.from(BUCKET).upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
       if (error) throw error;
       return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
@@ -708,59 +599,43 @@
 
     if (!cardCode) {
       document.getElementById("builder").style.display = "block";
-
       const sectionState = { pastWrap: true, nowWrap: true, futureWrap: true, endingWrap: true };
       document.querySelectorAll(".toggle-group").forEach((grp) => {
-        const targetId = grp.dataset.target;
-        const wrap = document.getElementById(targetId);
+        const id = grp.dataset.target;
+        const wrap = document.getElementById(id);
         grp.querySelectorAll(".toggle-btn").forEach((btn) => {
           btn.onclick = () => {
             grp.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
-            const enabled = btn.dataset.val === "yes";
-            sectionState[targetId] = enabled;
-            wrap.style.display = enabled ? "block" : "none";
+            const en = btn.dataset.val === "yes";
+            sectionState[id] = en;
+            wrap.style.display = en ? "block" : "none";
           };
         });
       });
 
       const pickedFiles = [];
-      const storyPicker = document.getElementById("storyPicker");
-      const pickedList = document.getElementById("pickedList");
-
-      function renderPicked() {
-        pickedList.innerHTML = pickedFiles.map((f, idx) =>
-          `<span class="picked-chip">${idx + 1}. ${f.name} <button type="button" data-idx="${idx}">×</button></span>`
-        ).join("");
-        pickedList.querySelectorAll("button").forEach((b) => {
-          b.onclick = () => {
-            pickedFiles.splice(Number(b.dataset.idx), 1);
-            renderPicked();
-          };
-        });
-      }
-
-      storyPicker.onchange = () => {
-        for (const f of Array.from(storyPicker.files || [])) pickedFiles.push(f);
-        storyPicker.value = "";
-        renderPicked();
+      const picker = document.getElementById("storyPicker");
+      const list = document.getElementById("pickedList");
+      const renderPicked = () => {
+        list.innerHTML = pickedFiles.map((f, i) => `<span class="picked-chip">${i + 1}. ${f.name} <button type="button" data-i="${i}">×</button></span>`).join("");
+        list.querySelectorAll("button").forEach(b => { b.onclick = () => { pickedFiles.splice(Number(b.dataset.i), 1); renderPicked(); }; });
       };
-      document.getElementById("addMoreMediaBtn").onclick = () => storyPicker.click();
+      picker.onchange = () => { for (const f of Array.from(picker.files || [])) pickedFiles.push(f); picker.value = ""; renderPicked(); };
+      document.getElementById("addMoreMediaBtn").onclick = () => picker.click();
 
       document.getElementById("buildForm").onsubmit = async (e) => {
         e.preventDefault();
         const btn = document.getElementById("createBtn");
-        btn.disabled = true;
-        btn.textContent = "Uploading gift...";
+        btn.disabled = true; btn.textContent = "Uploading...";
         try {
           const code = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 12);
           const heroUrl = await uploadFile(document.getElementById("heroPhoto").files[0], code, "hero");
           const media = [];
           for (let i = 0; i < pickedFiles.length; i++) {
-            btn.textContent = `Uploading media ${i + 1}/${pickedFiles.length}...`;
+            btn.textContent = `Uploading ${i + 1}/${pickedFiles.length}...`;
             media.push(await uploadFile(pickedFiles[i], code, i));
           }
-
           const payload = {
             rel: document.getElementById("relType").value,
             name: document.getElementById("personName").value.trim(),
@@ -772,23 +647,17 @@
             ending: sectionState.endingWrap ? document.getElementById("endingText").value.trim() : "",
             media
           };
-
           const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-          const { error } = await db.storage.from(BUCKET).upload(`gifts/${code}/gift.json`, blob, {
-            contentType: "application/json",
-            upsert: true
-          });
+          const { error } = await db.storage.from(BUCKET).upload(`gifts/${code}/gift.json`, blob, { contentType: "application/json", upsert: true });
           if (error) throw error;
-
           const link = `${location.origin}${location.pathname}?card=${code}`;
           const box = document.getElementById("shareBox");
           box.style.display = "block";
-          box.innerHTML = `<b>Shareable Gift Link (${media.length} media files):</b><br><a href="${link}" style="color:var(--gold)">${link}</a>`;
+          box.innerHTML = `<a href="${link}" style="color:var(--gold)">${link}</a>`;
         } catch (err) {
-          alert("Error: " + err.message);
+          alert(err.message);
         } finally {
-          btn.disabled = false;
-          btn.textContent = "Generate Shareable Gift Link";
+          btn.disabled = false; btn.textContent = "Generate Link";
         }
       };
     } else {
@@ -799,42 +668,49 @@
         document.getElementById("giftView").classList.add("active");
         burstSparks(110);
       };
-
       (async () => {
         try {
           const url = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/gifts/${encodeURIComponent(cardCode)}/gift.json`;
           const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) throw new Error("Not found");
+          if (!res.ok) throw new Error();
           const d = await res.json();
-          const preset = relPresets[d.rel] || relPresets.partner;
+          const reasons = reasonSets[d.rel] || reasonSets.partner;
 
-          document.getElementById("gIntro").textContent = preset.intro;
           document.getElementById("gHero").src = d.hero || "";
-          document.getElementById("gTitle").textContent = `Happy Birthday, ${d.name}!`;
+          document.getElementById("gTitle").textContent = `Happy Birthday, ${d.name}`;
           document.getElementById("gDate").textContent = d.date || "";
 
-          const setBox = (boxId, textId, val) => {
-            const box = document.getElementById(boxId);
-            if (!val) { box.style.display = "none"; return; }
+          document.getElementById("gReasons").innerHTML = reasons.map(([ico, num, title, desc]) => `
+            <div class="reason-card shine-target" onclick="this.classList.toggle('revealed')">
+              <div class="reason-front">
+                <div class="reason-emoji">${ico}</div>
+                <div class="reason-num">${num}</div>
+                <div class="reason-cta">Tap to reveal</div>
+              </div>
+              <div class="reason-body">
+                <div class="reason-title">${title}</div>
+                <p class="reason-desc">${desc}</p>
+              </div>
+            </div>
+          `).join("");
+
+          const fill = (boxId, textId, val) => {
+            if (!val) { document.getElementById(boxId).style.display = "none"; return; }
             document.getElementById(textId).textContent = val;
           };
-          setBox("gPastBox", "gPast", d.past);
-          setBox("gNowBox", "gNow", d.now);
-          setBox("gFutureBox", "gFuture", d.future);
-          setBox("gEndingBox", "gEnding", d.ending);
-
-          document.getElementById("gTraits").innerHTML = preset.traits
-            .map(([t, s]) => `<div class="trait"><b>${t}</b><span>${s}</span></div>`)
-            .join("");
+          fill("gPastBox", "gPast", d.past);
+          fill("gNowBox", "gNow", d.now);
+          fill("gFutureBox", "gFuture", d.future);
+          fill("gEndingBox", "gEnding", d.ending);
 
           document.getElementById("gMedia").innerHTML = (d.media || []).map((u) => {
             const isVid = /\.(mp4|mov|webm|m4v)(\?.*)?$/i.test(u);
-            return `<div class="media-card">${isVid
+            return `<div class="media-card shine-target">${isVid
               ? `<video src="${u}" controls playsinline preload="metadata"></video>`
-              : `<img src="${u}" loading="lazy" alt="Memory" />`}</div>`;
+              : `<img src="${u}" loading="lazy" alt="" />`}</div>`;
           }).join("");
         } catch (_) {
-          document.querySelector(".curtain-box").innerHTML = `<h2>Gift Link Invalid</h2><p style="color:var(--muted)">Yeh link موجود نہیں ہے۔</p>`;
+          document.querySelector(".curtain-box").innerHTML = `<h2>Invalid Link</h2>`;
         }
       })();
     }
