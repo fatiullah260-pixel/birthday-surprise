@@ -33,13 +33,13 @@
     .btn {
       border: 0;
       border-radius: 999px;
-      padding: 13px 24px;
+      padding: 12px 22px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       cursor: pointer;
       color: #0b0c10;
       background: linear-gradient(135deg, #fff3c4, var(--gold), #d99430);
-      box-shadow: 0 10px 30px rgba(245, 201, 107, 0.25);
+      box-shadow: 0 10px 28px rgba(245, 201, 107, 0.24);
     }
     .btn-ghost {
       background: rgba(255,255,255,0.08);
@@ -47,12 +47,16 @@
       border: 1px solid var(--gold-soft);
       box-shadow: none;
     }
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.82rem;
+    }
 
     /* Builder */
     #builder {
-      max-width: 700px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 26px 16px 90px;
+      padding: 24px 16px 100px;
       position: relative;
       z-index: 20;
       display: none;
@@ -61,11 +65,11 @@
       background: var(--glass);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 22px;
+      padding: 20px;
       backdrop-filter: blur(16px);
     }
     .eyebrow {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--gold);
@@ -78,7 +82,14 @@
       -webkit-text-fill-color: transparent;
     }
     .field { margin-bottom: 14px; }
-    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    label { font-size: 0.88rem; color: var(--muted); }
     input, select, textarea {
       width: 100%;
       border-radius: 14px;
@@ -87,6 +98,36 @@
       color: var(--text);
       padding: 12px 14px;
       font-size: 1rem;
+    }
+    .toggle-group { display: flex; gap: 6px; }
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .toggle-btn.active {
+      background: rgba(245,201,107,0.2);
+      color: var(--gold);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+    .picked-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .picked-chip {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
     .share-box {
       margin-top: 16px;
@@ -128,12 +169,12 @@
       text-align: center;
       padding: 28px 22px;
       border-radius: 26px;
-      background: rgba(9, 10, 16, 0.82);
+      background: rgba(9, 10, 16, 0.84);
       border: 1px solid var(--gold-soft);
       backdrop-filter: blur(14px);
     }
 
-    /* Receiver Experience */
+    /* Receiver */
     #giftView {
       display: none;
       position: relative;
@@ -144,54 +185,54 @@
     }
     #giftView.active { display: block; }
     .stage-hero {
-      min-height: 82vh;
+      min-height: 84vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px 12px;
+      padding: 20px 10px;
     }
     .avatar {
-      width: 176px;
-      height: 176px;
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--gold);
       box-shadow: 0 0 42px rgba(245,201,107,0.3);
-      margin: 16px 0 20px;
+      margin: 14px 0 18px;
       background: #141622;
     }
     #cakeCanvas {
       width: min(370px, 94vw);
-      height: 290px;
+      height: 285px;
       display: block;
-      margin: 10px auto 12px;
+      margin: 8px auto 12px;
       cursor: pointer;
     }
     .chapter {
       background: var(--glass);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 22px;
-      margin-bottom: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
       backdrop-filter: blur(14px);
     }
     .traits {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
-      margin: 18px 0 24px;
+      margin-top: 12px;
     }
     .trait {
       background: rgba(245,201,107,0.08);
       border: 1px solid var(--gold-soft);
       border-radius: 18px;
-      padding: 16px 14px;
+      padding: 14px;
       text-align: center;
     }
-    .trait b { display: block; color: var(--gold); margin-bottom: 6px; font-size: 1rem; }
-    .trait span { color: var(--muted); font-size: 0.88rem; }
+    .trait b { display: block; color: var(--gold); margin-bottom: 6px; font-size: 0.98rem; }
+    .trait span { color: var(--muted); font-size: 0.86rem; }
     .media-card {
       background: var(--glass);
       border: 1px solid var(--border);
@@ -212,17 +253,17 @@
 <body>
   <canvas id="fxCanvas"></canvas>
 
-  <!-- BUILDER (Any user opening main link can create & share their own gift link) -->
+  <!-- BUILDER -->
   <main id="builder">
     <div class="card">
       <div class="eyebrow">Gift Builder</div>
       <h1>Apna Birthday Gift Banayein</h1>
       <p style="color:var(--muted);margin:0 0 18px;">
-        Rشتہ منتخب کریں، نام، تاریخ اور یادیں ڈالیں — جو لنک بنے گا وہ صرف آپ کے خاص شخص کے لیے ہوگا۔
+        Relation chunein, jo chapters chahiye unke liye Yes ya No rakhein, aur jitni marzi photos/videos add karein.
       </p>
       <form id="buildForm">
         <div class="field">
-          <label for="relType">Kis ke liye bana rahe hain?</label>
+          <label for="relType">Relation (Kis ke liye bana rahe hain?)</label>
           <select id="relType">
             <option value="partner">Partner / Girlfriend / Boyfriend</option>
             <option value="sister">Sister</option>
@@ -231,41 +272,81 @@
             <option value="teacher">Teacher / Mentor</option>
           </select>
         </div>
+
         <div class="field">
           <label for="personName">Unka Naam</label>
-          <input id="personName" required placeholder="e.g. Ayesha" />
+          <input id="personName" required placeholder="e.g. Asad" />
         </div>
+
         <div class="field">
           <label for="bDate">Birthday Date</label>
           <input id="bDate" type="date" required />
         </div>
+
         <div class="field">
           <label for="heroPhoto">Main Portrait Photo</label>
           <input id="heroPhoto" type="file" accept="image/*" required />
         </div>
+
+        <!-- Past -->
         <div class="field">
-          <label for="pastText">1. Jab hum aise thay (Past)</label>
-          <textarea id="pastText" rows="2" required placeholder="Purani yaadein aur shuruat..."></textarea>
+          <div class="field-head">
+            <label for="pastText">Past (Tab hum aise thay)</label>
+            <div class="toggle-group" data-target="pastWrap">
+              <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
+              <button type="button" class="toggle-btn" data-val="no">No</button>
+            </div>
+          </div>
+          <div id="pastWrap">
+            <textarea id="pastText" rows="2" placeholder="Yahan past ki baat likhein..."></textarea>
+          </div>
         </div>
+
+        <!-- Present -->
         <div class="field">
-          <label for="nowText">2. Phir aisa hua aur ab aisa hai (Present)</label>
-          <textarea id="nowText" rows="2" required placeholder="Aaj ka bond aur ehsaas..."></textarea>
+          <div class="field-head">
+            <label for="nowText">Present (Ab aisa hai)</label>
+            <div class="toggle-group" data-target="nowWrap">
+              <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
+              <button type="button" class="toggle-btn" data-val="no">No</button>
+            </div>
+          </div>
+          <div id="nowWrap">
+            <textarea id="nowText" rows="2" placeholder="Yahan present ki baat likhein..."></textarea>
+          </div>
         </div>
+
+        <!-- Future -->
         <div class="field">
-          <label for="futureText">3. Future mein InshaAllah aisa hoga (Future)</label>
-          <textarea id="futureText" rows="2" required placeholder="Aane wale waqt ki duayein..."></textarea>
+          <div class="field-head">
+            <label for="futureText">Future (InshaAllah aisa hoga)</label>
+            <div class="toggle-group" data-target="futureWrap">
+              <button type="button" class="toggle-btn active" data-val="yes">Yes</button>
+              <button type="button" class="toggle-btn" data-val="no">No</button>
+            </div>
+          </div>
+          <div id="futureWrap">
+            <textarea id="futureText" rows="2" placeholder="Yahan future ki dua/baat likhein..."></textarea>
+          </div>
         </div>
+
+        <!-- Multi Photos / Videos with Add More -->
         <div class="field">
-          <label for="storyFiles">Photos / Videos (multiple)</label>
-          <input id="storyFiles" type="file" accept="image/*,video/*" multiple />
+          <div class="field-head">
+            <label for="storyPicker">Photos / Videos (multiple allowed)</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="addMoreMediaBtn">+ Add More</button>
+          </div>
+          <input id="storyPicker" type="file" accept="image/*,video/*" multiple />
+          <div class="picked-list" id="pickedList"></div>
         </div>
-        <button class="btn" style="width:100%" id="createBtn" type="submit">Create Shareable Gift Link</button>
+
+        <button class="btn" style="width:100%" id="createBtn" type="submit">Generate Shareable Gift Link</button>
       </form>
       <div class="share-box" id="shareBox"></div>
     </div>
   </main>
 
-  <!-- CURTAINS (Receiver only) -->
+  <!-- CURTAINS -->
   <section id="curtain">
     <div class="panel l"></div>
     <div class="panel r"></div>
@@ -277,41 +358,40 @@
     </div>
   </section>
 
-  <!-- RECEIVER EXPERIENCE -->
+  <!-- RECEIVER VIEW -->
   <section id="giftView">
     <div class="stage-hero">
       <div class="eyebrow" id="gIntro">Someone Special For You</div>
       <img class="avatar" id="gHero" alt="Birthday" />
       <h1 id="gTitle">Happy Birthday</h1>
-      <p style="color:var(--muted);margin:0 0 16px;" id="gDate"></p>
+      <p style="color:var(--muted);margin:0 0 12px;" id="gDate"></p>
 
-      <!-- Single unified Cake Cutting + Candle Blow + Sparks + Snow -->
-      <canvas id="cakeCanvas" width="370" height="290"></canvas>
+      <canvas id="cakeCanvas" width="370" height="285"></canvas>
       <button class="btn" id="cutCakeBtn" type="button">Cut Cake & Blow Candles</button>
       <p style="color:var(--gold);min-height:22px;margin:10px 0 0;" id="cakeNote"></p>
     </div>
 
-    <div class="chapter">
-      <div class="eyebrow">Chapter 01 • Past</div>
-      <h3>Jab hum aise thay</h3>
+    <div class="chapter" id="gPastBox">
+      <div class="eyebrow">Past</div>
+      <h3>Tab hum aise thay</h3>
       <p style="color:var(--muted);line-height:1.65;margin:0;" id="gPast"></p>
     </div>
 
-    <div class="chapter">
-      <div class="eyebrow">Chapter 02 • Present</div>
-      <h3>Phir aisa hua aur ab aisa hai</h3>
+    <div class="chapter" id="gNowBox">
+      <div class="eyebrow">Present</div>
+      <h3>Ab aisa hai</h3>
       <p style="color:var(--muted);line-height:1.65;margin:0;" id="gNow"></p>
     </div>
 
-    <div class="chapter">
-      <div class="eyebrow">Chapter 03 • Future</div>
+    <div class="chapter" id="gFutureBox">
+      <div class="eyebrow">Future</div>
       <h3>Future mein InshaAllah aisa hoga</h3>
       <p style="color:var(--muted);line-height:1.65;margin:0;" id="gFuture"></p>
     </div>
 
     <div class="chapter">
-      <div class="eyebrow">Why You Matter</div>
-      <h3>What Makes You Special</h3>
+      <div class="eyebrow">Relation Highlights</div>
+      <h3>What Makes You Unforgettable</h3>
       <div class="traits" id="gTraits"></div>
     </div>
 
@@ -328,51 +408,56 @@
       partner: {
         intro: "Someone Special For You • My Heart",
         traits: [
-          ["Your Love", "The warmth that turns ordinary days into gold."],
-          ["Your Mind", "Sharp, thoughtful, and endlessly inspiring."],
-          ["Your Kindness", "Gentle with everyone, even on hard days."],
-          ["Your Presence", "Home feels closer whenever you are around."]
+          ["Your Kindness", "Soft, genuine, and always there."],
+          ["Your Radiant Energy", "Lighting up every room you enter."],
+          ["Your Laugh", "The favorite sound in my world."],
+          ["Your Mind", "Deep, sharp, and inspiring."],
+          ["Your Presence", "Peaceful, grounding, unforgettable."]
         ]
       },
       sister: {
         intro: "Someone Special For You • My Sister",
         traits: [
-          ["Your Care", "Always checking in before anyone else does."],
-          ["Your Strength", "Graceful through every storm."],
-          ["Your Mind", "Smart, honest, and fearless."],
-          ["Your Bond", "A lifelong blessing in our family."]
+          ["Your Kindness", "Always caring without expecting anything."],
+          ["Your Radiant Energy", "Bringing warmth to our home."],
+          ["Your Laugh", "Turning heavy days bright."],
+          ["Your Mind", "Smart, brave, and true."],
+          ["Your Presence", "A blessing in every season."]
         ]
       },
       brother: {
         intro: "Someone Special For You • My Brother",
         traits: [
-          ["Your Loyalty", "Solid support whenever life gets heavy."],
-          ["Your Mind", "Practical, sharp, and dependable."],
-          ["Your Courage", "Standing tall through every phase."],
-          ["Your Spirit", "Real energy that lifts the room."]
+          ["Your Kindness", "Quietly backing everyone up."],
+          ["Your Radiant Energy", "Strong, real, and steady."],
+          ["Your Laugh", "Instant stress relief."],
+          ["Your Mind", "Sharp, loyal, and dependable."],
+          ["Your Presence", "Strength whenever needed."]
         ]
       },
       friend: {
-        intro: "Someone Special For You • True Friend",
+        intro: "Someone Special For You • Best Friend",
         traits: [
-          ["Your Loyalty", "Same energy across every season."],
-          ["Your Humor", "Turning stress into laughter."],
-          ["Your Mind", "Honest advice that actually matters."],
-          ["Your Heart", "Rare in today's world."]
+          ["Your Kindness", "Real support through highs and lows."],
+          ["Your Radiant Energy", "Unmatched vibe."],
+          ["Your Laugh", "Memories that never fade."],
+          ["Your Mind", "Honest and wise."],
+          ["Your Presence", "Rare in every way."]
         ]
       },
       teacher: {
         intro: "Someone Special For You • Respected Mentor",
         traits: [
-          ["Your Wisdom", "Words that stay long after class ends."],
-          ["Your Patience", "Guiding without giving up on us."],
-          ["Your Mind", "Clarity, depth, and integrity."],
-          ["Your Impact", "Shaping futures quietly."]
+          ["Your Kindness", "Patience that shaped our growth."],
+          ["Your Radiant Energy", "Inspiring curiosity daily."],
+          ["Your Laugh", "Warmth beyond textbooks."],
+          ["Your Mind", "Clarity and depth."],
+          ["Your Presence", "A lasting legacy."]
         ]
       }
     };
 
-    // Unified Canvas FX: Sparks + Continuous Snowfall after cake cut
+    // FX Canvas (Sparks + Snow)
     const fx = document.getElementById("fxCanvas");
     const fctx = fx.getContext("2d");
     const particles = [];
@@ -381,7 +466,7 @@
     function resizeFx() { fx.width = innerWidth; fx.height = innerHeight; }
     addEventListener("resize", resizeFx); resizeFx();
 
-    function burstSparks(count = 170) {
+    function burstSparks(count = 180) {
       const cols = ["#fff7d6", "#f5c96b", "#ff9f1c", "#c084fc", "#38bdf8"];
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
@@ -395,21 +480,19 @@
         });
       }
     }
-
-    function addSnowFlakes(count = 12) {
+    function addSnowFlakes(count = 14) {
       for (let i = 0; i < count; i++) {
         particles.push({
           kind: "snow",
           x: Math.random() * fx.width, y: -12 - Math.random() * 60,
           vx: (Math.random() - 0.5) * 1.6, vy: 1.6 + Math.random() * 2.8,
-          r: 1.8 + Math.random() * 3.8, a: 0.9, color: "#ffffff"
+          r: 1.8 + Math.random() * 3.8, a: 0.92, color: "#ffffff"
         });
       }
     }
-
     (function loopFx() {
       fctx.clearRect(0, 0, fx.width, fx.height);
-      if (snowActive && Math.random() < 0.65) addSnowFlakes(3);
+      if (snowActive && Math.random() < 0.7) addSnowFlakes(3);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx; p.y += p.vy;
@@ -423,7 +506,7 @@
       requestAnimationFrame(loopFx);
     })();
 
-    // Realistic shaded cake (no stickers) + candle extinguish on cut
+    // Realistic Cake + Candles extinguish + Smoke
     const cakeCanvas = document.getElementById("cakeCanvas");
     const cctx = cakeCanvas.getContext("2d");
     let cutProgress = 0, targetCut = 0, lit = true, smokeAlpha = 0;
@@ -432,13 +515,12 @@
       cutProgress += (targetCut - cutProgress) * 0.08;
       cctx.clearRect(0, 0, cakeCanvas.width, cakeCanvas.height);
 
-      // Plate
       cctx.fillStyle = "rgba(0,0,0,0.45)";
-      cctx.beginPath(); cctx.ellipse(185, 258, 150, 22, 0, 0, Math.PI * 2); cctx.fill();
-      const pg = cctx.createLinearGradient(45, 238, 325, 266);
+      cctx.beginPath(); cctx.ellipse(185, 254, 150, 22, 0, 0, Math.PI * 2); cctx.fill();
+      const pg = cctx.createLinearGradient(45, 234, 325, 262);
       pg.addColorStop(0, "#7c8599"); pg.addColorStop(0.5, "#f8fafc"); pg.addColorStop(1, "#64748b");
       cctx.fillStyle = pg;
-      cctx.beginPath(); cctx.ellipse(185, 250, 140, 18, 0, 0, Math.PI * 2); cctx.fill();
+      cctx.beginPath(); cctx.ellipse(185, 246, 140, 18, 0, 0, Math.PI * 2); cctx.fill();
 
       const drawTier = (y, w, h, dark, light, shiftX = 0) => {
         const x = 185 - w / 2 + shiftX;
@@ -457,31 +539,30 @@
         cctx.beginPath(); cctx.ellipse(185 + shiftX, y, w / 2, 13, 0, 0, Math.PI * 2); cctx.fill();
       };
 
-      drawTier(186, 236, 62, "#2b0d16", "#9f3a52", 0);
-      drawTier(128, 170, 60, "#3a1420", "#c25975", -cutProgress * 0.35);
+      drawTier(182, 236, 62, "#2b0d16", "#9f3a52", 0);
+      drawTier(124, 170, 60, "#3a1420", "#c25975", -cutProgress * 0.35);
 
       if (cutProgress > 0.5) {
         cctx.save();
         cctx.translate(cutProgress, -cutProgress * 0.22);
-        drawTier(186, 54, 56, "#471926", "#d97a93", 82);
+        drawTier(182, 54, 56, "#471926", "#d97a93", 82);
         cctx.restore();
       }
 
-      // Candles + flame / smoke
       for (const cx of [150, 185, 220]) {
         cctx.fillStyle = "#fff6e5";
-        cctx.fillRect(cx - 4, 90, 8, 36);
+        cctx.fillRect(cx - 4, 86, 8, 36);
         if (lit) {
-          const fg = cctx.createRadialGradient(cx, 78, 1, cx, 82, 14);
+          const fg = cctx.createRadialGradient(cx, 74, 1, cx, 78, 14);
           fg.addColorStop(0, "#ffffff"); fg.addColorStop(0.45, "#ffd166"); fg.addColorStop(1, "rgba(255,94,0,0)");
           cctx.fillStyle = fg;
-          cctx.beginPath(); cctx.arc(cx, 80, 14, 0, Math.PI * 2); cctx.fill();
+          cctx.beginPath(); cctx.arc(cx, 76, 14, 0, Math.PI * 2); cctx.fill();
         } else if (smokeAlpha > 0.02) {
           cctx.strokeStyle = `rgba(226,232,240,${smokeAlpha})`;
           cctx.lineWidth = 2;
           cctx.beginPath();
-          cctx.moveTo(cx, 88);
-          cctx.quadraticCurveTo(cx + 8, 72, cx - 4, 54);
+          cctx.moveTo(cx, 84);
+          cctx.quadraticCurveTo(cx + 8, 68, cx - 4, 50);
           cctx.stroke();
         }
       }
@@ -497,10 +578,9 @@
       snowActive = true;
       burstSparks(190);
       addSnowFlakes(90);
-      document.getElementById("cakeNote").textContent = "Candles blown, cake cut, sparks & snowfall started!";
+      document.getElementById("cakeNote").textContent = "Candles blown, cake cut, sparks & snowfall active!";
     };
 
-    // Upload helper
     async function uploadFile(file, folder) {
       const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").toLowerCase();
       const path = `gifts/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
@@ -513,26 +593,63 @@
 
     if (!cardCode) {
       document.getElementById("builder").style.display = "block";
+
+      // Yes/No toggles
+      const sectionState = { pastWrap: true, nowWrap: true, futureWrap: true };
+      document.querySelectorAll(".toggle-group").forEach((grp) => {
+        const targetId = grp.dataset.target;
+        const wrap = document.getElementById(targetId);
+        grp.querySelectorAll(".toggle-btn").forEach((btn) => {
+          btn.onclick = () => {
+            grp.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const enabled = btn.dataset.val === "yes";
+            sectionState[targetId] = enabled;
+            wrap.style.display = enabled ? "block" : "none";
+          };
+        });
+      });
+
+      // Accumulate multiple files across picks
+      const pickedFiles = [];
+      const storyPicker = document.getElementById("storyPicker");
+      const pickedList = document.getElementById("pickedList");
+
+      function renderPicked() {
+        pickedList.innerHTML = pickedFiles.map((f, idx) =>
+          `<span class="picked-chip">${idx + 1}. ${f.name}</span>`
+        ).join("");
+      }
+
+      storyPicker.onchange = () => {
+        for (const f of Array.from(storyPicker.files || [])) pickedFiles.push(f);
+        storyPicker.value = "";
+        renderPicked();
+      };
+      document.getElementById("addMoreMediaBtn").onclick = () => storyPicker.click();
+
       document.getElementById("buildForm").onsubmit = async (e) => {
         e.preventDefault();
         const btn = document.getElementById("createBtn");
         btn.disabled = true;
-        btn.textContent = "Creating link...";
+        btn.textContent = "Uploading gift...";
         try {
           const code = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 12);
           const heroUrl = await uploadFile(document.getElementById("heroPhoto").files[0], code);
-          const files = Array.from(document.getElementById("storyFiles").files || []);
           const media = [];
-          for (const f of files) media.push(await uploadFile(f, code));
+          for (let i = 0; i < pickedFiles.length; i++) {
+            btn.textContent = `Uploading media ${i + 1}/${pickedFiles.length}...`;
+            media.push(await uploadFile(pickedFiles[i], code));
+          }
 
           const payload = {
             rel: document.getElementById("relType").value,
             name: document.getElementById("personName").value.trim(),
             date: document.getElementById("bDate").value,
             hero: heroUrl,
-            past: document.getElementById("pastText").value.trim(),
-            now: document.getElementById("nowText").value.trim(),
-            future: document.getElementById("futureText").value.trim(),
+            past: sectionState.pastWrap ? document.getElementById("pastText").value.trim() : "",
+            now: sectionState.nowWrap ? document.getElementById("nowText").value.trim() : "",
+            future: sectionState.futureWrap ? document.getElementById("futureText").value.trim() : "",
             media
           };
 
@@ -548,7 +665,7 @@
           alert("Error: " + err.message);
         } finally {
           btn.disabled = false;
-          btn.textContent = "Create Shareable Gift Link";
+          btn.textContent = "Generate Shareable Gift Link";
         }
       };
     } else {
@@ -572,9 +689,15 @@
           document.getElementById("gHero").src = d.hero || "";
           document.getElementById("gTitle").textContent = `Happy Birthday, ${d.name}!`;
           document.getElementById("gDate").textContent = d.date || "";
-          document.getElementById("gPast").textContent = d.past || "";
-          document.getElementById("gNow").textContent = d.now || "";
-          document.getElementById("gFuture").textContent = d.future || "";
+
+          const setBox = (boxId, textId, val) => {
+            const box = document.getElementById(boxId);
+            if (!val) { box.style.display = "none"; return; }
+            document.getElementById(textId).textContent = val;
+          };
+          setBox("gPastBox", "gPast", d.past);
+          setBox("gNowBox", "gNow", d.now);
+          setBox("gFutureBox", "gFuture", d.future);
 
           document.getElementById("gTraits").innerHTML = preset.traits
             .map(([t, s]) => `<div class="trait"><b>${t}</b><span>${s}</span></div>`)
